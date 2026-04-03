@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_home"
+            android:icon="@android:drawable/ic_menu_compass"
+            android:title="Trang chủ" />
+        
+        <item
+            android:id="@+id/nav_my_bookings"
+            android:icon="@android:drawable/ic_menu_my_calendar"
+            android:title="Đặt chỗ của tôi" />
+        
+        <item
+            android:id="@+id/nav_my_plans"
+            android:icon="@android:drawable/ic_menu_agenda"
+            android:title="Kế hoạch của tôi" />
+        
+        <item
+            android:id="@+id/nav_favorites"
+            android:icon="@android:drawable/ic_menu_slideshow"
+            android:title="Yêu thích" />
+    </group>
+    
+    <item android:title="Tài khoản">
+        <menu>
+            <item
+                android:id="@+id/nav_profile"
+                android:icon="@android:drawable/ic_menu_myplaces"
+                android:title="Thông tin cá nhân" />
+            
+            <item
+                android:id="@+id/nav_settings"
+                android:icon="@android:drawable/ic_menu_preferences"
+                android:title="Cài đặt" />
+            
+            <item
+                android:id="@+id/nav_logout"
+                android:icon="@android:drawable/ic_menu_close_clear_cancel"
+                android:title="Đăng xuất" />
+        </menu>
+    </item>
+    
+</menu>

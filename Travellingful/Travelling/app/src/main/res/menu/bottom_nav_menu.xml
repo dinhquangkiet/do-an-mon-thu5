@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@android:drawable/ic_menu_compass"
+        android:title="Trang chủ" />
+    
+    <item
+        android:id="@+id/nav_places"
+        android:icon="@android:drawable/ic_menu_mapmode"
+        android:title="Địa điểm" />
+    
+    <item
+        android:id="@+id/nav_bookings"
+        android:icon="@android:drawable/ic_menu_my_calendar"
+        android:title="Đặt chỗ" />
+    
+    <item
+        android:id="@+id/nav_ai_plan"
+        android:icon="@android:drawable/ic_menu_agenda"
+        android:title="Kế hoạch AI" />
+    
+    <item
+        android:id="@+id/nav_profile"
+        android:icon="@android:drawable/ic_menu_myplaces"
+        android:title="Tài khoản" />
+</menu>
