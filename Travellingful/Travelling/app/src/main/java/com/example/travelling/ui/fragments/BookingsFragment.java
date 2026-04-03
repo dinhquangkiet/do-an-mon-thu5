@@ -20,6 +20,8 @@ import com.example.travelling.database.entity.AccommodationBooking;
 import com.example.travelling.database.entity.TouristPlace;
 import com.example.travelling.database.entity.Accommodation;
 import com.example.travelling.utils.SessionManager;
+import com.example.travelling.utils.TicketPassPolicy;
+import com.example.travelling.utils.Utils;
 import com.example.travelling.viewmodels.BookingViewModel;
 import com.example.travelling.viewmodels.AccommodationBookingViewModel;
 import com.example.travelling.viewmodel.TouristPlaceViewModel;
@@ -48,7 +50,7 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
     private ChipGroup chipGroupStatus;
     private TabLayout tabLayout;
     private SessionManager sessionManager;
-    
+
     private List<Booking> allTouristBookings = new ArrayList<>();
     private List<AccommodationBooking> allAccommodationBookings = new ArrayList<>();
     private String selectedStatus = "ALL";
@@ -57,7 +59,7 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_bookings, container, false);
-        
+
         initViews(view);
         setupSessionManager();
         setupViewModel();
@@ -66,7 +68,7 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
         setupChipGroup();
         setupSwipeRefresh();
         observeData();
-        
+
         return view;
     }
 
@@ -77,7 +79,7 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
         chipGroupStatus = view.findViewById(R.id.chipGroupStatus);
         tabLayout = view.findViewById(R.id.tabLayout);
     }
-    
+
     private void setupSessionManager() {
         sessionManager = new SessionManager(requireContext());
     }
@@ -130,9 +132,9 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
     private void setupSwipeRefresh() {
         swipeRefresh.setOnRefreshListener(this::refreshBookings);
         swipeRefresh.setColorSchemeResources(
-            R.color.primary_blue,
-            R.color.secondary_orange,
-            R.color.accent_green
+                R.color.primary_blue,
+                R.color.secondary_orange,
+                R.color.accent_green
         );
     }
 
@@ -141,7 +143,7 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
             showEmptyState(true);
             return;
         }
-        
+
         // Observe tourist place bookings
         viewModel.getUserBookings(sessionManager.getUserId()).observe(getViewLifecycleOwner(), bookings -> {
             swipeRefresh.setRefreshing(false);
@@ -227,7 +229,7 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
             showEmptyState(filteredBookings.isEmpty());
         }
     }
-    
+
     private void showEmptyState(boolean show) {
         if (show) {
             recyclerViewBookings.setVisibility(View.GONE);
@@ -247,7 +249,7 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
     public void onViewBookingDetails(Booking booking) {
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("vi", "VN"));
-        
+
         StringBuilder message = new StringBuilder();
         message.append("Mã booking: #").append(booking.getId()).append("\n\n");
         message.append("Khách hàng: ").append(booking.getCustomerName()).append("\n");
@@ -259,11 +261,11 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
         message.append("Ngày thăm: ").append(dateFormat.format(new Date(booking.getVisitDate()))).append("\n\n");
         message.append("Tổng tiền: ").append(currencyFormat.format(booking.getTotalPrice())).append("\n");
         message.append("Trạng thái: ").append(getStatusText(booking.getStatus())).append("\n");
-        
+
         if (booking.getNotes() != null && !booking.getNotes().isEmpty()) {
             message.append("\nGhi chú: ").append(booking.getNotes());
         }
-        
+
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Chi tiết đặt vé")
                 .setMessage(message.toString())
@@ -323,18 +325,18 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
     public void onEditBooking(Booking booking) {
         if (!"PENDING".equals(booking.getStatus())) {
             Toast.makeText(requireContext(), "Chỉ có thể chỉnh sửa booking khi đang chờ xác nhận. " +
-                          "Booking đã " + getStatusText(booking.getStatus()).toLowerCase() + 
-                          " không thể chỉnh sửa.", Toast.LENGTH_LONG).show();
+                    "Booking đã " + getStatusText(booking.getStatus()).toLowerCase() +
+                    " không thể chỉnh sửa.", Toast.LENGTH_LONG).show();
             return;
         }
         showEditBookingDialog(booking);
     }
-    
+
     public void onEditAccommodationBooking(AccommodationBooking booking) {
         if (!"PENDING".equals(booking.getStatus())) {
             Toast.makeText(requireContext(), "Chỉ có thể chỉnh sửa booking khi đang chờ xác nhận. " +
-                          "Booking đã " + getStatusText(booking.getStatus()).toLowerCase() +
-                          " không thể chỉnh sửa.", Toast.LENGTH_LONG).show();
+                    "Booking đã " + getStatusText(booking.getStatus()).toLowerCase() +
+                    " không thể chỉnh sửa.", Toast.LENGTH_LONG).show();
             return;
         }
         showEditAccommodationBookingDialog(booking);
@@ -342,34 +344,34 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
 
     private void showEditBookingDialog(Booking booking) {
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_edit_booking, null, false);
-        
+
         com.google.android.material.textfield.TextInputEditText editNumberOfPeople =
-            dialogView.findViewById(R.id.editNumberOfPeople);
-        com.google.android.material.textfield.TextInputEditText editVisitDate = 
-            dialogView.findViewById(R.id.editVisitDate);
-        com.google.android.material.textfield.TextInputEditText editNotes = 
-            dialogView.findViewById(R.id.editNotes);
-        
+                dialogView.findViewById(R.id.editNumberOfPeople);
+        com.google.android.material.textfield.TextInputEditText editVisitDate =
+                dialogView.findViewById(R.id.editVisitDate);
+        com.google.android.material.textfield.TextInputEditText editNotes =
+                dialogView.findViewById(R.id.editNotes);
+
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         editNumberOfPeople.setText(String.valueOf(booking.getNumberOfPeople()));
         editVisitDate.setText(dateFormat.format(new Date(booking.getVisitDate())));
         editNotes.setText(booking.getNotes());
-        
+
         editVisitDate.setOnClickListener(v -> {
             java.util.Calendar calendar = java.util.Calendar.getInstance();
             calendar.setTimeInMillis(booking.getVisitDate());
-            
+
             new android.app.DatePickerDialog(requireContext(),
-                (view, year, month, dayOfMonth) -> {
-                    calendar.set(year, month, dayOfMonth);
-                    editVisitDate.setText(dateFormat.format(calendar.getTime()));
-                },
-                calendar.get(java.util.Calendar.YEAR),
-                calendar.get(java.util.Calendar.MONTH),
-                calendar.get(java.util.Calendar.DAY_OF_MONTH)
+                    (view, year, month, dayOfMonth) -> {
+                        calendar.set(year, month, dayOfMonth);
+                        editVisitDate.setText(dateFormat.format(calendar.getTime()));
+                    },
+                    calendar.get(java.util.Calendar.YEAR),
+                    calendar.get(java.util.Calendar.MONTH),
+                    calendar.get(java.util.Calendar.DAY_OF_MONTH)
             ).show();
         });
-        
+
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Chỉnh sửa đặt vé")
                 .setView(dialogView)
@@ -378,14 +380,14 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
                         int numberOfPeople = Integer.parseInt(editNumberOfPeople.getText().toString());
                         String visitDateStr = editVisitDate.getText().toString();
                         String notes = editNotes.getText().toString();
-                        
+
                         if (numberOfPeople <= 0) {
                             Toast.makeText(requireContext(), "Số người phải lớn hơn 0", Toast.LENGTH_SHORT).show();
                             return;
                         }
-                        
+
                         java.util.Date visitDate = dateFormat.parse(visitDateStr);
-                        
+
                         placeViewModel.getPlaceById(booking.getPlaceId()).observe(getViewLifecycleOwner(), place -> {
                             if (place != null) {
                                 booking.setNumberOfPeople(numberOfPeople);
@@ -423,15 +425,15 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_edit_accommodation_booking, null, false);
 
         com.google.android.material.textfield.TextInputEditText editNumberOfGuests =
-            dialogView.findViewById(R.id.editNumberOfGuests);
+                dialogView.findViewById(R.id.editNumberOfGuests);
         com.google.android.material.textfield.TextInputEditText editCheckInDate =
-            dialogView.findViewById(R.id.editCheckInDate);
+                dialogView.findViewById(R.id.editCheckInDate);
         com.google.android.material.textfield.TextInputEditText editCheckOutDate =
-            dialogView.findViewById(R.id.editCheckOutDate);
+                dialogView.findViewById(R.id.editCheckOutDate);
         com.google.android.material.textfield.TextInputEditText editNotes =
-            dialogView.findViewById(R.id.editNotes);
+                dialogView.findViewById(R.id.editNotes);
         com.google.android.material.textfield.TextInputEditText editSpecialRequests =
-            dialogView.findViewById(R.id.editSpecialRequests);
+                dialogView.findViewById(R.id.editSpecialRequests);
 
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         editNumberOfGuests.setText(String.valueOf(booking.getNumberOfGuests()));
@@ -497,7 +499,7 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
                                 });
                             }
                         });
-                        
+
                     } catch (Exception e) {
                         Toast.makeText(requireContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
@@ -510,13 +512,13 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
         java.util.Calendar calendar = java.util.Calendar.getInstance();
 
         new android.app.DatePickerDialog(requireContext(),
-            (view, year, month, dayOfMonth) -> {
-                calendar.set(year, month, dayOfMonth);
-                editText.setText(dateFormat.format(calendar.getTime()));
-            },
-            calendar.get(java.util.Calendar.YEAR),
-            calendar.get(java.util.Calendar.MONTH),
-            calendar.get(java.util.Calendar.DAY_OF_MONTH)
+                (view, year, month, dayOfMonth) -> {
+                    calendar.set(year, month, dayOfMonth);
+                    editText.setText(dateFormat.format(calendar.getTime()));
+                },
+                calendar.get(java.util.Calendar.YEAR),
+                calendar.get(java.util.Calendar.MONTH),
+                calendar.get(java.util.Calendar.DAY_OF_MONTH)
         ).show();
     }
 
@@ -570,5 +572,37 @@ public class BookingsFragment extends Fragment implements UserBookingAdapter.OnB
                 .setNegativeButton("Không", null)
                 .show();
     }
-}
 
+    @Override
+    public void onPassBooking(Booking booking) {
+        if (!"CONFIRMED".equals(booking.getStatus())) {
+            Toast.makeText(requireContext(), "Chỉ vé đã xác nhận mới được pass.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (!TicketPassPolicy.isEligibleForPass(booking)) {
+            Toast.makeText(
+                    requireContext(),
+                    "Chỉ vé còn tối đa " + TicketPassPolicy.PASS_WINDOW_DAYS + " ngày mới được pass.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return;
+        }
+
+        double passPrice = TicketPassPolicy.calculatePassPrice(booking);
+
+        String msg = "Vé đủ điều kiện pass.\n"
+                + "Giá pass = 70% giá gốc.\n"
+                + "Giá pass: " + Utils.formatPrice(passPrice);
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Pass vé")
+                .setMessage(msg)
+                .setPositiveButton("Đăng pass", (dialog, which) -> {
+                    // TODO: nối TicketPassViewModel.createListing(...) nếu bạn đã copy module pass market
+                    Toast.makeText(requireContext(), "Sẵn sàng đăng pass (chưa nối repository)", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Đóng", null)
+                .show();
+    }
+}

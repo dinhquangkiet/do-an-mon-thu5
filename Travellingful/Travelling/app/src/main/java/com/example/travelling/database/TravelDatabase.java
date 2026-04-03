@@ -9,12 +9,14 @@ import androidx.room.RoomDatabase;
 import com.example.travelling.database.dao.AccommodationBookingDao;
 import com.example.travelling.database.dao.AccommodationDao;
 import com.example.travelling.database.dao.BookingDao;
+import com.example.travelling.database.dao.TicketPassListingDao;
 import com.example.travelling.database.dao.TouristPlaceDao;
 import com.example.travelling.database.dao.TravelPlanDao;
 import com.example.travelling.database.dao.UserDao;
 import com.example.travelling.database.entity.Accommodation;
 import com.example.travelling.database.entity.AccommodationBooking;
 import com.example.travelling.database.entity.Booking;
+import com.example.travelling.database.entity.TicketPassListing;
 import com.example.travelling.database.entity.TouristPlace;
 import com.example.travelling.database.entity.TravelPlan;
 import com.example.travelling.database.entity.User;
@@ -23,50 +25,56 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 @Database(
-    entities = {User.class, TouristPlace.class, Booking.class, TravelPlan.class, Accommodation.class, AccommodationBooking.class},
-    version = 3,
+    entities = {
+            User.class,
+            TouristPlace.class,
+            Booking.class,
+            TravelPlan.class,
+            Accommodation.class,
+            AccommodationBooking.class,
+            TicketPassListing.class
+    },
+    version = 4,
     exportSchema = false
 )
 public abstract class TravelDatabase extends RoomDatabase {
-    
+
     public abstract UserDao userDao();
     public abstract TouristPlaceDao touristPlaceDao();
     public abstract BookingDao bookingDao();
     public abstract TravelPlanDao travelPlanDao();
     public abstract AccommodationDao accommodationDao();
     public abstract AccommodationBookingDao accommodationBookingDao();
+    public abstract TicketPassListingDao ticketPassListingDao();
 
     private static volatile TravelDatabase INSTANCE;
     private static final int NUMBER_OF_THREADS = 4;
-    public static final ExecutorService databaseWriteExecutor = 
+    public static final ExecutorService databaseWriteExecutor =
             Executors.newFixedThreadPool(NUMBER_OF_THREADS);
-    
+
     public static TravelDatabase getDatabase(final Context context) {
         if (INSTANCE == null) {
             synchronized (TravelDatabase.class) {
                 if (INSTANCE == null) {
                     INSTANCE = Room.databaseBuilder(
-                            context.getApplicationContext(),
-                            TravelDatabase.class,
-                            "travel_database"
-                    )
-                    .fallbackToDestructiveMigration()
-                    .addCallback(sRoomDatabaseCallback)
-                    .build();
+                                    context.getApplicationContext(),
+                                    TravelDatabase.class,
+                                    "travel_database"
+                            )
+                            .fallbackToDestructiveMigration()
+                            .addCallback(sRoomDatabaseCallback)
+                            .build();
                 }
             }
         }
         return INSTANCE;
     }
-    
-    private static RoomDatabase.Callback sRoomDatabaseCallback = new RoomDatabase.Callback() {
+
+    private static final RoomDatabase.Callback sRoomDatabaseCallback = new RoomDatabase.Callback() {
         @Override
         public void onCreate(androidx.sqlite.db.SupportSQLiteDatabase db) {
             super.onCreate(db);
-            // Only populate the database with default data when first created
-            databaseWriteExecutor.execute(() -> {
-                populateDatabase(INSTANCE);
-            });
+            databaseWriteExecutor.execute(() -> populateDatabase(INSTANCE));
         }
     };
 
@@ -75,6 +83,8 @@ public abstract class TravelDatabase extends RoomDatabase {
      * Only if the database is empty
      */
     private static void populateDatabase(TravelDatabase db) {
+        if (db == null) return;
+
         UserDao userDao = db.userDao();
         TouristPlaceDao placeDao = db.touristPlaceDao();
         AccommodationDao accommodationDao = db.accommodationDao();
@@ -82,14 +92,12 @@ public abstract class TravelDatabase extends RoomDatabase {
         // Check if database already has data - if so, don't clear it
         try {
             if (userDao.getUserByEmail("admin@travelling.com") != null) {
-                // Database already has data, don't recreate
                 return;
             }
         } catch (Exception e) {
-            // Database is empty or has issues, proceed with population
+            // ignore and continue
         }
 
-        // Only clear and populate if database is truly empty
         // Clear existing data
         userDao.deleteAll();
         placeDao.deleteAll();
@@ -102,6 +110,7 @@ public abstract class TravelDatabase extends RoomDatabase {
         admin.setFullName("System Administrator");
         admin.setPhoneNumber("0123456789");
         admin.setAdmin(true);
+        admin.setVip(true);
         admin.setActive(true);
         userDao.insertUser(admin);
 
@@ -112,6 +121,7 @@ public abstract class TravelDatabase extends RoomDatabase {
         user.setFullName("Test User");
         user.setPhoneNumber("0987654321");
         user.setAdmin(false);
+        user.setVip(false);
         user.setActive(true);
         userDao.insertUser(user);
 

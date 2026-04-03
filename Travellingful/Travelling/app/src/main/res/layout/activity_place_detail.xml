@@ -4,13 +4,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- App Bar Layout -->
-    <com.google.android.material.appbar.AppBarLayout
+	<!-- App Bar Layout -->
+	<com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <com.google.android.material.appbar.CollapsingToolbarLayout
+		<com.google.android.material.appbar.CollapsingToolbarLayout
             android:id="@+id/collapsingToolbar"
             android:layout_width="match_parent"
             android:layout_height="300dp"
@@ -18,8 +18,8 @@
             app:expandedTitleTextColor="@android:color/white"
             app:layout_scrollFlags="scroll|exitUntilCollapsed">
 
-            <!-- Place Image -->
-            <ImageView
+			<!-- Place Image -->
+			<ImageView
                 android:id="@+id/imagePlaceDetail"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -27,8 +27,8 @@
                 android:src="@drawable/ic_launcher_background"
                 app:layout_collapseMode="parallax" />
 
-            <!-- Toolbar -->
-            <androidx.appcompat.widget.Toolbar
+			<!-- Toolbar -->
+			<androidx.appcompat.widget.Toolbar
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
@@ -37,44 +37,44 @@
                 app:title=""
                 app:titleTextColor="@android:color/white" />
 
-        </com.google.android.material.appbar.CollapsingToolbarLayout>
+		</com.google.android.material.appbar.CollapsingToolbarLayout>
 
-    </com.google.android.material.appbar.AppBarLayout>
+	</com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Content -->
-    <androidx.core.widget.NestedScrollView
+	<!-- Content -->
+	<androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <LinearLayout
+		<LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Basic Info Card -->
-            <com.google.android.material.card.MaterialCardView
+			<!-- Basic Info Card -->
+			<com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="4dp">
 
-                <LinearLayout
+				<LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <!-- Title and Rating -->
-                    <LinearLayout
+					<!-- Title and Rating -->
+					<LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginBottom="8dp">
+                        android:layout_marginBottom="8dp"
+                        android:orientation="horizontal">
 
-                        <TextView
+						<TextView
                             android:id="@+id/textPlaceTitle"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -83,19 +83,19 @@
                             android:textSize="24sp"
                             android:textStyle="bold" />
 
-                        <LinearLayout
+						<LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical">
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                            <ImageView
+							<ImageView
                                 android:layout_width="16dp"
                                 android:layout_height="16dp"
-                                android:src="@android:drawable/btn_star_big_on"
-                                android:layout_marginEnd="4dp" />
+                                android:layout_marginEnd="4dp"
+                                android:src="@android:drawable/btn_star_big_on" />
 
-                            <TextView
+							<TextView
                                 android:id="@+id/textRating"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -103,219 +103,219 @@
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
 
-                        </LinearLayout>
+						</LinearLayout>
 
-                    </LinearLayout>
+					</LinearLayout>
 
-                    <!-- Category -->
-                    <TextView
+					<!-- Category -->
+					<TextView
                         android:id="@+id/textCategory"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Category"
-                        android:textSize="12sp"
+                        android:layout_marginBottom="12dp"
                         android:background="@drawable/bg_status_confirmed"
-                        android:textColor="@android:color/white"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="4dp"
-                        android:layout_marginBottom="12dp" />
+                        android:text="Category"
+                        android:textColor="@android:color/white"
+                        android:textSize="12sp" />
 
-                    <!-- Location -->
-                    <LinearLayout
+					<!-- Location -->
+					<LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginBottom="12dp">
+                        android:layout_marginBottom="12dp"
+                        android:orientation="horizontal">
 
-                        <ImageView
+						<ImageView
                             android:layout_width="16dp"
                             android:layout_height="16dp"
-                            android:src="@android:drawable/ic_menu_mylocation"
-                            android:layout_marginEnd="8dp" />
+                            android:layout_marginEnd="8dp"
+                            android:src="@android:drawable/ic_menu_mylocation" />
 
-                        <TextView
+						<TextView
                             android:id="@+id/textLocation"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Location"
                             android:textSize="14sp" />
 
-                    </LinearLayout>
+					</LinearLayout>
 
-                    <!-- Price -->
-                    <LinearLayout
+					<!-- Price -->
+					<LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal">
 
-                        <ImageView
+						<ImageView
                             android:layout_width="16dp"
                             android:layout_height="16dp"
-                            android:src="@android:drawable/ic_dialog_info"
-                            android:layout_marginEnd="8dp" />
+                            android:layout_marginEnd="8dp"
+                            android:src="@android:drawable/ic_dialog_info" />
 
-                        <TextView
+						<TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Giá vé: "
                             android:textSize="14sp" />
 
-                        <TextView
+						<TextView
                             android:id="@+id/textPrice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="50,000 VNĐ"
+                            android:textColor="@color/primary_blue"
                             android:textSize="14sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/primary_blue" />
+                            android:textStyle="bold" />
 
-                    </LinearLayout>
+					</LinearLayout>
 
-                </LinearLayout>
+				</LinearLayout>
 
-            </com.google.android.material.card.MaterialCardView>
+			</com.google.android.material.card.MaterialCardView>
 
-            <!-- Description Card -->
-            <com.google.android.material.card.MaterialCardView
+			<!-- Description Card -->
+			<com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="4dp">
 
-                <LinearLayout
+				<LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <TextView
+					<TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
                         android:text="Mô tả"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="12dp" />
+                        android:textStyle="bold" />
 
-                    <TextView
+					<TextView
                         android:id="@+id/textDescription"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:lineSpacingExtra="4dp"
                         android:text="Place description..."
-                        android:textSize="14sp"
-                        android:lineSpacingExtra="4dp" />
+                        android:textSize="14sp" />
 
-                </LinearLayout>
+				</LinearLayout>
 
-            </com.google.android.material.card.MaterialCardView>
+			</com.google.android.material.card.MaterialCardView>
 
-            <!-- Booking Info Card -->
-            <com.google.android.material.card.MaterialCardView
+			<!-- Booking Info Card -->
+			<com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="4dp">
 
-                <LinearLayout
+				<LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <TextView
+					<TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
                         android:text="Thông tin đặt chỗ"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="16dp" />
+                        android:textStyle="bold" />
 
-                    <!-- Number of People -->
-                    <com.google.android.material.textfield.TextInputLayout
+					<!-- Number of People -->
+					<com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="12dp"
                         android:hint="Số người">
 
-                        <com.google.android.material.textfield.TextInputEditText
+						<com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editNumberOfPeople"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="number"
                             android:text="1" />
 
-                    </com.google.android.material.textfield.TextInputLayout>
+					</com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Visit Date -->
-                    <com.google.android.material.textfield.TextInputLayout
+					<!-- Visit Date -->
+					<com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="12dp"
                         android:hint="Ngày tham quan">
 
-                        <com.google.android.material.textfield.TextInputEditText
+						<com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editVisitDate"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="none"
+                            android:clickable="true"
                             android:focusable="false"
-                            android:clickable="true" />
+                            android:inputType="none" />
 
-                    </com.google.android.material.textfield.TextInputLayout>
+					</com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Customer Info -->
-                    <com.google.android.material.textfield.TextInputLayout
+					<!-- Customer Info -->
+					<com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="12dp"
                         android:hint="Họ tên">
 
-                        <com.google.android.material.textfield.TextInputEditText
+						<com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editCustomerName"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content" />
 
-                    </com.google.android.material.textfield.TextInputLayout>
+					</com.google.android.material.textfield.TextInputLayout>
 
-                    <com.google.android.material.textfield.TextInputLayout
+					<com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="12dp"
                         android:hint="Email">
 
-                        <com.google.android.material.textfield.TextInputEditText
+						<com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editCustomerEmail"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="textEmailAddress" />
 
-                    </com.google.android.material.textfield.TextInputLayout>
+					</com.google.android.material.textfield.TextInputLayout>
 
-                    <com.google.android.material.textfield.TextInputLayout
+					<com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="16dp"
                         android:hint="Số điện thoại">
 
-                        <com.google.android.material.textfield.TextInputEditText
+						<com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editCustomerPhone"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="phone" />
 
-                    </com.google.android.material.textfield.TextInputLayout>
+					</com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Total Price Display -->
-                    <LinearLayout
+					<!-- Total Price Display -->
+					<LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="8dp"
                         android:background="@color/light_background"
+                        android:orientation="horizontal"
                         android:padding="12dp">
 
-                        <TextView
+						<TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -323,27 +323,36 @@
                             android:textSize="16sp"
                             android:textStyle="bold" />
 
-                        <TextView
+						<TextView
                             android:id="@+id/textTotalPrice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="50,000 VNĐ"
+                            android:textColor="@color/primary_blue"
                             android:textSize="18sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/primary_blue" />
+                            android:textStyle="bold" />
 
-                    </LinearLayout>
+					</LinearLayout>
 
-                </LinearLayout>
+					<!-- NEW: Deposit Info -->
+					<TextView
+                        android:id="@+id/textDepositInfo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:text="Thông tin cọc sẽ hiển thị ở đây"
+                        android:textSize="14sp" />
 
-            </com.google.android.material.card.MaterialCardView>
+				</LinearLayout>
 
-        </LinearLayout>
+			</com.google.android.material.card.MaterialCardView>
 
-    </androidx.core.widget.NestedScrollView>
+		</LinearLayout>
 
-    <!-- Floating Action Button -->
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+	</androidx.core.widget.NestedScrollView>
+
+	<!-- Floating Action Button -->
+	<com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabBookNow"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -352,4 +361,4 @@
         android:text="Đặt chỗ ngay"
         app:icon="@android:drawable/ic_menu_save" />
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+	</androidx.coordinatorlayout.widget.Coordinator
