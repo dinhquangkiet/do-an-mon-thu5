@@ -1,5 +1,6 @@
 package com.example.travelling.ui.adapters;
 
+import android.view.View;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -12,11 +13,17 @@ import com.bumptech.glide.Glide;
 import com.example.travelling.R;
 import com.example.travelling.database.entity.TouristPlace;
 import com.example.travelling.databinding.ItemTouristPlaceBinding;
+import com.example.travelling.utils.Panorama360Catalog;
 import com.example.travelling.utils.Utils;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class TouristPlaceAdapter extends ListAdapter<TouristPlace, TouristPlaceAdapter.PlaceViewHolder> {
     
     private OnPlaceClickListener onPlaceClickListener;
+    private boolean priorityModeEnabled = false;
     
     public interface OnPlaceClickListener {
         void onPlaceClick(TouristPlace place);
@@ -25,6 +32,7 @@ public class TouristPlaceAdapter extends ListAdapter<TouristPlace, TouristPlaceA
     public TouristPlaceAdapter(OnPlaceClickListener listener) {
         super(DIFF_CALLBACK);
         this.onPlaceClickListener = listener;
+        setHasStableIds(true);
     }
     
     private static final DiffUtil.ItemCallback<TouristPlace> DIFF_CALLBACK = 
@@ -51,10 +59,35 @@ public class TouristPlaceAdapter extends ListAdapter<TouristPlace, TouristPlaceA
                 LayoutInflater.from(parent.getContext()), parent, false);
         return new PlaceViewHolder(binding);
     }
+
+    @Override
+    public long getItemId(int position) {
+        return getItem(position).getId();
+    }
     
     @Override
     public void onBindViewHolder(@NonNull PlaceViewHolder holder, int position) {
-        holder.bind(getItem(position));
+        holder.bind(getItem(position), position);
+    }
+
+    public void setPriorityModeEnabled(boolean priorityModeEnabled) {
+        this.priorityModeEnabled = priorityModeEnabled;
+        notifyDataSetChanged();
+    }
+
+    public void moveItem(int fromPosition, int toPosition) {
+        if (fromPosition < 0 || toPosition < 0
+                || fromPosition >= getCurrentList().size() || toPosition >= getCurrentList().size()) {
+            return;
+        }
+
+        List<TouristPlace> updatedPlaces = new ArrayList<>(getCurrentList());
+        Collections.swap(updatedPlaces, fromPosition, toPosition);
+        submitList(updatedPlaces);
+    }
+
+    public List<TouristPlace> getCurrentPlaces() {
+        return new ArrayList<>(getCurrentList());
     }
     
     class PlaceViewHolder extends RecyclerView.ViewHolder {
@@ -65,19 +98,23 @@ public class TouristPlaceAdapter extends ListAdapter<TouristPlace, TouristPlaceA
             this.binding = binding;
         }
         
-        public void bind(TouristPlace place) {
+        public void bind(TouristPlace place, int position) {
             binding.textName.setText(place.getName());
             binding.textLocation.setText(place.getLocation());
             binding.textPrice.setText(Utils.formatPrice(place.getPrice()));
             binding.textDescription.setText(Utils.truncateText(place.getDescription(), 100));
-            binding.ratingBar.setRating(place.getRating());
-            binding.textRating.setText(Utils.formatRating(place.getRating()));
+            binding.textRating.setText("Danh gia " + Utils.formatRating(place.getRating()) + " / 5");
+            binding.textCategoryBadge.setText(place.getCategory());
+            binding.textPriorityBadge.setVisibility(priorityModeEnabled ? View.VISIBLE : View.GONE);
+            binding.textPriorityBadge.setText("Ưu tiên #" + (position + 1));
+            binding.textPanoramaBadge.setVisibility(
+                    Panorama360Catalog.hasPanorama(place) ? View.VISIBLE : View.GONE
+            );
             
-            // Load image with Glide
             Glide.with(binding.imagePlace.getContext())
                     .load(place.getImageUrl())
-                    .placeholder(R.drawable.ic_launcher_background)
-                    .error(R.drawable.ic_launcher_background)
+                    .placeholder(R.drawable.placeholder_place)
+                    .error(R.drawable.placeholder_place)
                     .into(binding.imagePlace);
             
             binding.getRoot().setOnClickListener(v -> {

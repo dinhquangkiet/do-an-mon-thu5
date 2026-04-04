@@ -19,6 +19,9 @@ public interface TouristPlaceDao {
     
     @Query("SELECT * FROM tourist_places WHERE id = :id")
     LiveData<TouristPlace> getPlaceById(int id);
+
+    @Query("SELECT * FROM tourist_places WHERE id = :id LIMIT 1")
+    TouristPlace getPlaceByIdNow(int id);
     
     @Query("SELECT * FROM tourist_places WHERE name LIKE '%' || :query || '%' OR location LIKE '%' || :query || '%'")
     LiveData<List<TouristPlace>> searchPlaces(String query);
@@ -31,6 +34,9 @@ public interface TouristPlaceDao {
     
     @Query("SELECT DISTINCT category FROM tourist_places WHERE isAvailable = 1")
     LiveData<List<String>> getAllCategories();
+
+    @Query("SELECT COUNT(*) FROM tourist_places")
+    int getPlaceCount();
     
     @Insert
     long insertPlace(TouristPlace place);

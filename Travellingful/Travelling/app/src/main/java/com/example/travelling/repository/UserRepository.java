@@ -7,6 +7,7 @@ import androidx.lifecycle.LiveData;
 import com.example.travelling.database.TravelDatabase;
 import com.example.travelling.database.dao.UserDao;
 import com.example.travelling.database.entity.User;
+import com.example.travelling.utils.PasswordUtils;
 
 import java.util.List;
 import java.util.concurrent.Future;
@@ -39,13 +40,15 @@ public class UserRepository {
     
     public Future<User> login(String username, String password) {
         return TravelDatabase.databaseWriteExecutor.submit(() -> {
-            return userDao.login(username, password);
+            User user = userDao.getActiveUserByUsername(username);
+            return verifyAndUpgradePasswordIfNeeded(user, password);
         });
     }
     
     public Future<User> loginWithEmail(String email, String password) {
         return TravelDatabase.databaseWriteExecutor.submit(() -> {
-            return userDao.loginWithEmail(email, password);
+            User user = userDao.getActiveUserByEmail(email);
+            return verifyAndUpgradePasswordIfNeeded(user, password);
         });
     }
     
@@ -89,5 +92,18 @@ public class UserRepository {
         TravelDatabase.databaseWriteExecutor.execute(() -> {
             userDao.activateUser(userId);
         });
+    }
+
+    private User verifyAndUpgradePasswordIfNeeded(User user, String rawPassword) {
+        if (user == null || !PasswordUtils.verify(rawPassword, user.getPassword())) {
+            return null;
+        }
+
+        if (!PasswordUtils.isHashed(user.getPassword())) {
+            String hashed = PasswordUtils.hashPassword(rawPassword);
+            userDao.updatePasswordById(user.getId(), hashed);
+            user.setPassword(hashed);
+        }
+        return user;
     }
 }

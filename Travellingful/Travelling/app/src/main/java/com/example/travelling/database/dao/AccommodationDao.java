@@ -42,6 +42,9 @@ public interface AccommodationDao {
     @Query("SELECT * FROM accommodations WHERE maxGuests >= :guests AND isAvailable = 1 ORDER BY rating DESC")
     LiveData<List<Accommodation>> getAccommodationsForGuests(int guests);
 
+    @Query("SELECT COUNT(*) FROM accommodations")
+    int getAccommodationCount();
+
     @Query("UPDATE accommodations SET rating = :rating, reviewCount = :reviewCount WHERE id = :id")
     void updateRating(int id, double rating, int reviewCount);
 

@@ -37,10 +37,22 @@ public class BookingRepository {
         return bookingDao.insertBooking(booking);
     }
 
+    public Booking getBookingByIdSync(int bookingId) {
+        return bookingDao.getBookingByIdNow(bookingId);
+    }
+
+    public Booking getBookingByTicketCodeSync(String ticketCode) {
+        return bookingDao.getBookingByTicketCodeNow(ticketCode);
+    }
+
     public void updateBooking(Booking booking) {
         TravelDatabase.databaseWriteExecutor.execute(() -> {
             bookingDao.updateBooking(booking);
         });
+    }
+
+    public void updateBookingSync(Booking booking) {
+        bookingDao.updateBooking(booking);
     }
 
     public void deleteBooking(Booking booking) {
@@ -53,5 +65,9 @@ public class BookingRepository {
         TravelDatabase.databaseWriteExecutor.execute(() -> {
             bookingDao.updateBookingStatus(bookingId, status);
         });
+    }
+
+    public void updateBookingStatusSync(int bookingId, String status) {
+        bookingDao.updateBookingStatus(bookingId, status);
     }
 }

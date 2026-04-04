@@ -17,6 +17,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.example.travelling.R;
 import com.example.travelling.adapters.AdminPlaceAdapter;
 import com.example.travelling.database.entity.TouristPlace;
+import com.example.travelling.utils.Panorama360Catalog;
 import com.example.travelling.viewmodel.TouristPlaceViewModel;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
@@ -262,14 +263,15 @@ public class ManagePlacesActivity extends AppCompatActivity implements AdminPlac
         TextInputEditText editPrice = dialogView.findViewById(R.id.editPlacePrice);
         TextInputEditText editRating = dialogView.findViewById(R.id.editPlaceRating);
         TextInputEditText editImageUrl = dialogView.findViewById(R.id.editPlaceImageUrl);
+        TextInputEditText editPanorama360Url = dialogView.findViewById(R.id.editPlacePanorama360Url);
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Thêm địa điểm mới")
                 .setView(dialogView)
                 .setPositiveButton("Thêm", (dialog, which) -> {
                     if (validatePlaceInput(editName, editLocation, editDescription, editCategory, editPrice, editRating)) {
-                        TouristPlace newPlace = createPlaceFromInput(editName, editLocation, editDescription, 
-                                editCategory, editPrice, editRating, editImageUrl);
+                        TouristPlace newPlace = createPlaceFromInput(editName, editLocation, editDescription,
+                                editCategory, editPrice, editRating, editImageUrl, editPanorama360Url);
                         placeViewModel.insert(newPlace);
                         Toast.makeText(this, "Đã thêm địa điểm thành công", Toast.LENGTH_SHORT).show();
                     }
@@ -288,6 +290,7 @@ public class ManagePlacesActivity extends AppCompatActivity implements AdminPlac
         TextInputEditText editPrice = dialogView.findViewById(R.id.editPlacePrice);
         TextInputEditText editRating = dialogView.findViewById(R.id.editPlaceRating);
         TextInputEditText editImageUrl = dialogView.findViewById(R.id.editPlaceImageUrl);
+        TextInputEditText editPanorama360Url = dialogView.findViewById(R.id.editPlacePanorama360Url);
 
         // Fill current data
         editName.setText(place.getName());
@@ -297,14 +300,15 @@ public class ManagePlacesActivity extends AppCompatActivity implements AdminPlac
         editPrice.setText(String.valueOf(place.getPrice()));
         editRating.setText(String.valueOf(place.getRating()));
         editImageUrl.setText(place.getImageUrl());
+        editPanorama360Url.setText(place.getPanorama360Url());
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Chỉnh sửa địa điểm")
                 .setView(dialogView)
                 .setPositiveButton("Lưu", (dialog, which) -> {
                     if (validatePlaceInput(editName, editLocation, editDescription, editCategory, editPrice, editRating)) {
-                        updatePlaceFromInput(place, editName, editLocation, editDescription, 
-                                editCategory, editPrice, editRating, editImageUrl);
+                        updatePlaceFromInput(place, editName, editLocation, editDescription,
+                                editCategory, editPrice, editRating, editImageUrl, editPanorama360Url);
                         placeViewModel.update(place);
                         Toast.makeText(this, "Đã cập nhật địa điểm thành công", Toast.LENGTH_SHORT).show();
                     }
@@ -352,7 +356,7 @@ public class ManagePlacesActivity extends AppCompatActivity implements AdminPlac
     private TouristPlace createPlaceFromInput(TextInputEditText editName, TextInputEditText editLocation,
                                             TextInputEditText editDescription, TextInputEditText editCategory,
                                             TextInputEditText editPrice, TextInputEditText editRating,
-                                            TextInputEditText editImageUrl) {
+                                            TextInputEditText editImageUrl, TextInputEditText editPanorama360Url) {
         String name = editName.getText().toString().trim();
         String location = editLocation.getText().toString().trim();
         String description = editDescription.getText().toString().trim();
@@ -367,13 +371,18 @@ public class ManagePlacesActivity extends AppCompatActivity implements AdminPlac
             imageUrl = "https://example.com/default.jpg";
         }
 
-        return new TouristPlace(name, description, location, price, imageUrl, rating, category, true);
+        String panorama360Url = editPanorama360Url.getText().toString().trim();
+        TouristPlace place = new TouristPlace(name, description, location, price, imageUrl, rating, category, true);
+        place.setPanorama360Url(panorama360Url.isEmpty()
+                ? Panorama360Catalog.getDefaultPanoramaUrl()
+                : panorama360Url);
+        return place;
     }
 
     private void updatePlaceFromInput(TouristPlace place, TextInputEditText editName, TextInputEditText editLocation,
                                     TextInputEditText editDescription, TextInputEditText editCategory,
                                     TextInputEditText editPrice, TextInputEditText editRating,
-                                    TextInputEditText editImageUrl) {
+                                    TextInputEditText editImageUrl, TextInputEditText editPanorama360Url) {
         place.setName(editName.getText().toString().trim());
         place.setLocation(editLocation.getText().toString().trim());
         place.setDescription(editDescription.getText().toString().trim());
@@ -389,5 +398,10 @@ public class ManagePlacesActivity extends AppCompatActivity implements AdminPlac
         if (!imageUrl.isEmpty()) {
             place.setImageUrl(imageUrl);
         }
+
+        String panorama360Url = editPanorama360Url.getText().toString().trim();
+        place.setPanorama360Url(panorama360Url.isEmpty()
+                ? Panorama360Catalog.getDefaultPanoramaUrl()
+                : panorama360Url);
     }
 }

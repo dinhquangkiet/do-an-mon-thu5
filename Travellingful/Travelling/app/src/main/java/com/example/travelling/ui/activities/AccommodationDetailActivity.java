@@ -12,9 +12,8 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.travelling.R;
-import com.example.travelling.databinding.ActivityAccommodationDetailBinding;
 import com.example.travelling.database.entity.Accommodation;
-import com.example.travelling.ui.activities.BookAccommodationActivity;
+import com.example.travelling.databinding.ActivityAccommodationDetailBinding;
 import com.example.travelling.ui.adapters.AccommodationImageAdapter;
 import com.example.travelling.ui.auth.LoginActivity;
 import com.example.travelling.utils.SessionManager;
@@ -43,7 +42,6 @@ public class AccommodationDetailActivity extends AppCompatActivity {
         binding = ActivityAccommodationDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Get accommodation ID from intent
         accommodationId = getIntent().getIntExtra("accommodationId", -1);
         if (accommodationId == -1) {
             Toast.makeText(this, "Accommodation not found", Toast.LENGTH_SHORT).show();
@@ -59,16 +57,14 @@ public class AccommodationDetailActivity extends AppCompatActivity {
     private void initViews() {
         sessionManager = new SessionManager(this);
 
-        // Setup toolbar
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("Chi tiết chỗ nghỉ");
+            getSupportActionBar().setTitle("Chi tiet cho nghi");
         }
 
         binding.toolbar.setNavigationOnClickListener(v -> onBackPressed());
 
-        // Setup booking button
         binding.buttonBookNow.setOnClickListener(v -> {
             if (!sessionManager.isLoggedIn()) {
                 showLoginRequiredDialog();
@@ -105,30 +101,26 @@ public class AccommodationDetailActivity extends AppCompatActivity {
     private void displayAccommodationDetails(Accommodation accommodation) {
         NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("vi", "VN"));
 
-        // Set accommodation details
         binding.textAccommodationName.setText(accommodation.getName());
         binding.textAccommodationType.setText(getTypeDisplayName(accommodation.getType()));
         binding.textAddress.setText(accommodation.getAddress());
         binding.textDescription.setText(accommodation.getDescription());
-        binding.textPricePerNight.setText(currencyFormat.format(accommodation.getPricePerNight()) + "/đêm");
-        binding.textMaxGuests.setText("Tối đa " + accommodation.getMaxGuests() + " khách");
-        binding.textRating.setText(String.format("%.1f", accommodation.getRating()));
-        binding.textReviewCount.setText("(" + accommodation.getReviewCount() + " đánh giá)");
+        binding.textPricePerNight.setText(currencyFormat.format(accommodation.getPricePerNight()) + "/dem");
+        binding.textMaxGuests.setText("Toi da " + accommodation.getMaxGuests() + " khach");
+        binding.textRating.setText(String.format(Locale.getDefault(), "%.1f", accommodation.getRating()));
+        binding.textReviewCount.setText("(" + accommodation.getReviewCount() + " danh gia)");
 
-        // Set amenities if available
         if (accommodation.getAmenities() != null && !accommodation.getAmenities().isEmpty()) {
             binding.textAmenities.setText(parseAmenities(accommodation.getAmenities()));
         } else {
-            binding.textAmenities.setText("Không có thông tin tiện ích");
+            binding.textAmenities.setText("Khong co thong tin tien ich");
         }
 
-        // Load accommodation images
         loadAccommodationImages(accommodation.getImageUrls());
 
-        // Enable/disable booking button based on availability
         binding.buttonBookNow.setEnabled(accommodation.isAvailable());
         if (!accommodation.isAvailable()) {
-            binding.buttonBookNow.setText("Hết phòng");
+            binding.buttonBookNow.setText("Het phong");
         }
     }
 
@@ -140,14 +132,11 @@ public class AccommodationDetailActivity extends AppCompatActivity {
                 List<String> imageUrls = gson.fromJson(imageUrlsJson, listType);
 
                 if (imageUrls != null && !imageUrls.isEmpty()) {
-                    // Show ViewPager2 with images
                     binding.viewPagerImages.setVisibility(View.VISIBLE);
                     binding.imageAccommodation.setVisibility(View.GONE);
 
                     AccommodationImageAdapter adapter = new AccommodationImageAdapter(this, imageUrls);
                     binding.viewPagerImages.setAdapter(adapter);
-
-                    // Setup image indicators
                     setupImageIndicators(imageUrls.size());
                     return;
                 }
@@ -156,7 +145,6 @@ public class AccommodationDetailActivity extends AppCompatActivity {
             e.printStackTrace();
         }
 
-        // Fallback to default image if no valid URLs
         binding.viewPagerImages.setVisibility(View.GONE);
         binding.imageAccommodation.setVisibility(View.VISIBLE);
         binding.imageAccommodation.setImageResource(getTypeImageResource(currentAccommodation.getType()));
@@ -185,12 +173,10 @@ public class AccommodationDetailActivity extends AppCompatActivity {
             binding.layoutImageIndicators.addView(indicators[i]);
         }
 
-        // Set first indicator as active
         if (indicators.length > 0) {
             indicators[0].setImageDrawable(ContextCompat.getDrawable(this, R.drawable.ic_indicator_active));
         }
 
-        // Update indicators when page changes
         binding.viewPagerImages.registerOnPageChangeCallback(new androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
@@ -207,13 +193,20 @@ public class AccommodationDetailActivity extends AppCompatActivity {
 
     private String getTypeDisplayName(String type) {
         switch (type) {
-            case "HOTEL": return "Khách sạn";
-            case "BOUTIQUE": return "Khách sạn Boutique";
-            case "HOSTEL": return "Hostel";
-            case "RESORT": return "Resort";
-            case "VILLA": return "Villa";
-            case "APARTMENT": return "Căn hộ";
-            default: return type;
+            case "HOTEL":
+                return "Khach san";
+            case "BOUTIQUE":
+                return "Khach san Boutique";
+            case "HOSTEL":
+                return "Hostel";
+            case "RESORT":
+                return "Resort";
+            case "VILLA":
+                return "Villa";
+            case "APARTMENT":
+                return "Can ho";
+            default:
+                return type;
         }
     }
 
@@ -237,23 +230,20 @@ public class AccommodationDetailActivity extends AppCompatActivity {
 
     private String parseAmenities(String amenitiesJson) {
         try {
-            // Simple parsing for JSON array string
             String cleaned = amenitiesJson.replace("[", "").replace("]", "").replace("\"", "");
             return cleaned.replace(",", " • ");
         } catch (Exception e) {
-            return "Không có thông tin tiện ích";
+            return "Khong co thong tin tien ich";
         }
     }
 
     private void showLoginRequiredDialog() {
         new MaterialAlertDialogBuilder(this)
-                .setTitle("Yêu cầu đăng nhập")
-                .setMessage("Bạn cần đăng nhập để đặt chỗ nghỉ. Bạn có muốn đăng nhập ngay không?")
-                .setPositiveButton("Đăng nhập", (dialog, which) -> {
-                    Intent intent = new Intent(this, LoginActivity.class);
-                    startActivity(intent);
-                })
-                .setNegativeButton("Hủy", null)
+                .setTitle("Yeu cau dang nhap")
+                .setMessage("Ban can dang nhap de dat cho nghi. Ban co muon dang nhap ngay khong?")
+                .setPositiveButton("Dang nhap", (dialog, which) ->
+                        startActivity(new Intent(this, LoginActivity.class)))
+                .setNegativeButton("Huy", null)
                 .show();
     }
 

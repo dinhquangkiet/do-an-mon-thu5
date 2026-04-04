@@ -105,6 +105,9 @@ public class AdminUserAdapter extends RecyclerView.Adapter<AdminUserAdapter.User
             if (user.isAdmin()) {
                 textUserRole.setText("ADMIN");
                 textUserRole.setBackgroundResource(R.drawable.bg_status_confirmed);
+            } else if (user.isVip()) {
+                textUserRole.setText("VIP");
+                textUserRole.setBackgroundResource(R.drawable.bg_status_confirmed);
             } else {
                 textUserRole.setText("USER");
                 textUserRole.setBackgroundResource(R.drawable.bg_status_pending);

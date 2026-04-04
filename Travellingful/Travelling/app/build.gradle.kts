@@ -1,5 +1,21 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
+}
+
+val localProperties = Properties().apply {
+    val localFile = rootProject.file("local.properties")
+    if (localFile.exists()) {
+        localFile.inputStream().use { load(it) }
+    }
+}
+
+fun readSecret(name: String): String {
+    return (localProperties.getProperty(name)
+        ?: System.getenv(name)
+        ?: "")
+        .replace("\"", "\\\"")
 }
 
 android {
@@ -14,6 +30,14 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "SMTP_HOST", "\"${readSecret("SMTP_HOST")}\"")
+        buildConfigField("String", "SMTP_PORT", "\"${readSecret("SMTP_PORT")}\"")
+        buildConfigField("String", "SENDER_EMAIL", "\"${readSecret("SENDER_EMAIL")}\"")
+        buildConfigField("String", "SENDER_PASSWORD", "\"${readSecret("SENDER_PASSWORD")}\"")
+        buildConfigField("String", "SENDER_NAME", "\"${readSecret("SENDER_NAME")}\"")
+        buildConfigField("String", "OPENROUTER_API_KEY", "\"${readSecret("OPENROUTER_API_KEY")}\"")
+        buildConfigField("String", "OPENROUTER_MODEL", "\"${readSecret("OPENROUTER_MODEL")}\"")
     }
 
     buildTypes {
@@ -31,6 +55,7 @@ android {
     }
     
     buildFeatures {
+        buildConfig = true
         viewBinding = true
     }
 
@@ -84,6 +109,7 @@ dependencies {
     implementation(libs.viewpager2)
     implementation(libs.fragment)
     implementation(libs.swiperefreshlayout)
+    implementation(libs.zxing.core)
     
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)

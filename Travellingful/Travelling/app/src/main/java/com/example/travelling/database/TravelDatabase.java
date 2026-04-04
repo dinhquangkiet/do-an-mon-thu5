@@ -2,29 +2,61 @@ package com.example.travelling.database;
 
 import android.content.Context;
 
+import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
 
 import com.example.travelling.database.dao.AccommodationBookingDao;
 import com.example.travelling.database.dao.AccommodationDao;
 import com.example.travelling.database.dao.BookingDao;
+import com.example.travelling.database.dao.ChatGroupDao;
+import com.example.travelling.database.dao.ChatGroupMemberDao;
+import com.example.travelling.database.dao.ChatMessageDao;
+import com.example.travelling.database.dao.CustomTourDao;
+import com.example.travelling.database.dao.TicketPassListingDao;
 import com.example.travelling.database.dao.TouristPlaceDao;
 import com.example.travelling.database.dao.TravelPlanDao;
 import com.example.travelling.database.dao.UserDao;
 import com.example.travelling.database.entity.Accommodation;
 import com.example.travelling.database.entity.AccommodationBooking;
 import com.example.travelling.database.entity.Booking;
+import com.example.travelling.database.entity.ChatGroup;
+import com.example.travelling.database.entity.ChatGroupMember;
+import com.example.travelling.database.entity.ChatMessage;
+import com.example.travelling.database.entity.CustomTour;
+import com.example.travelling.database.entity.CustomTourDayEntity;
+import com.example.travelling.database.entity.CustomTourStopEntity;
+import com.example.travelling.database.entity.TicketPassListing;
 import com.example.travelling.database.entity.TouristPlace;
 import com.example.travelling.database.entity.TravelPlan;
 import com.example.travelling.database.entity.User;
+import com.example.travelling.utils.PasswordUtils;
+import com.example.travelling.utils.Panorama360Catalog;
+
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 @Database(
-    entities = {User.class, TouristPlace.class, Booking.class, TravelPlan.class, Accommodation.class, AccommodationBooking.class},
-    version = 3,
+    entities = {
+            User.class,
+            TouristPlace.class,
+            Booking.class,
+            TravelPlan.class,
+            Accommodation.class,
+            AccommodationBooking.class,
+            TicketPassListing.class,
+            ChatGroup.class,
+            ChatGroupMember.class,
+            ChatMessage.class,
+            CustomTour.class,
+            CustomTourDayEntity.class,
+            CustomTourStopEntity.class
+    },
+    version = 10,
     exportSchema = false
 )
 public abstract class TravelDatabase extends RoomDatabase {
@@ -32,7 +64,12 @@ public abstract class TravelDatabase extends RoomDatabase {
     public abstract UserDao userDao();
     public abstract TouristPlaceDao touristPlaceDao();
     public abstract BookingDao bookingDao();
+    public abstract TicketPassListingDao ticketPassListingDao();
     public abstract TravelPlanDao travelPlanDao();
+    public abstract ChatGroupDao chatGroupDao();
+    public abstract ChatGroupMemberDao chatGroupMemberDao();
+    public abstract ChatMessageDao chatMessageDao();
+    public abstract CustomTourDao customTourDao();
     public abstract AccommodationDao accommodationDao();
     public abstract AccommodationBookingDao accommodationBookingDao();
 
@@ -50,6 +87,7 @@ public abstract class TravelDatabase extends RoomDatabase {
                             TravelDatabase.class,
                             "travel_database"
                     )
+                    .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
                     .fallbackToDestructiveMigration()
                     .addCallback(sRoomDatabaseCallback)
                     .build();
@@ -63,10 +101,191 @@ public abstract class TravelDatabase extends RoomDatabase {
         @Override
         public void onCreate(androidx.sqlite.db.SupportSQLiteDatabase db) {
             super.onCreate(db);
-            // Only populate the database with default data when first created
             databaseWriteExecutor.execute(() -> {
                 populateDatabase(INSTANCE);
             });
+        }
+
+        @Override
+        public void onOpen(@NonNull SupportSQLiteDatabase db) {
+            super.onOpen(db);
+            databaseWriteExecutor.execute(() -> populateDatabase(INSTANCE));
+        }
+    };
+
+    static final Migration MIGRATION_3_4 = new Migration(3, 4) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE bookings ADD COLUMN originalPrice REAL NOT NULL DEFAULT 0");
+            database.execSQL("UPDATE bookings SET originalPrice = totalPrice WHERE originalPrice = 0");
+
+            database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS ticket_pass_listings (" +
+                            "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "bookingId INTEGER NOT NULL, " +
+                            "sellerUserId INTEGER NOT NULL, " +
+                            "sellerName TEXT, " +
+                            "passPrice REAL NOT NULL, " +
+                            "status TEXT, " +
+                            "listedAt INTEGER NOT NULL, " +
+                            "FOREIGN KEY(bookingId) REFERENCES bookings(id) ON UPDATE NO ACTION ON DELETE NO ACTION, " +
+                            "FOREIGN KEY(sellerUserId) REFERENCES users(id) ON UPDATE NO ACTION ON DELETE NO ACTION" +
+                            ")"
+            );
+            database.execSQL("CREATE INDEX IF NOT EXISTS index_ticket_pass_listings_bookingId ON ticket_pass_listings(bookingId)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS index_ticket_pass_listings_sellerUserId ON ticket_pass_listings(sellerUserId)");
+        }
+    };
+
+    static final Migration MIGRATION_4_5 = new Migration(4, 5) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE users ADD COLUMN isVip INTEGER NOT NULL DEFAULT 0");
+            database.execSQL("ALTER TABLE bookings ADD COLUMN depositRequired INTEGER NOT NULL DEFAULT 1");
+            database.execSQL("ALTER TABLE bookings ADD COLUMN depositAmount REAL NOT NULL DEFAULT 0");
+            database.execSQL("UPDATE bookings SET depositRequired = 1");
+            database.execSQL("UPDATE bookings SET depositAmount = totalPrice * 0.3 WHERE depositRequired = 1");
+        }
+    };
+
+    static final Migration MIGRATION_5_6 = new Migration(5, 6) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE bookings ADD COLUMN ticketCode TEXT");
+            database.execSQL("ALTER TABLE bookings ADD COLUMN qrCheckedIn INTEGER NOT NULL DEFAULT 0");
+            database.execSQL("ALTER TABLE bookings ADD COLUMN qrCheckedInAt INTEGER NOT NULL DEFAULT 0");
+            database.execSQL(
+                    "UPDATE bookings " +
+                            "SET ticketCode = 'TICKET-' || id || '-' || upper(hex(randomblob(4))) " +
+                            "WHERE ticketCode IS NULL OR ticketCode = ''"
+            );
+        }
+    };
+
+    static final Migration MIGRATION_6_7 = new Migration(6, 7) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS chat_groups (" +
+                            "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "ownerUserId INTEGER NOT NULL, " +
+                            "name TEXT, " +
+                            "description TEXT, " +
+                            "inviteCode TEXT, " +
+                            "createdAt INTEGER NOT NULL" +
+                            ")"
+            );
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_chat_groups_inviteCode ON chat_groups(inviteCode)");
+
+            database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS chat_group_members (" +
+                            "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "groupId INTEGER NOT NULL, " +
+                            "userId INTEGER NOT NULL, " +
+                            "displayName TEXT, " +
+                            "joinedAt INTEGER NOT NULL, " +
+                            "FOREIGN KEY(groupId) REFERENCES chat_groups(id) ON UPDATE NO ACTION ON DELETE NO ACTION, " +
+                            "FOREIGN KEY(userId) REFERENCES users(id) ON UPDATE NO ACTION ON DELETE NO ACTION" +
+                            ")"
+            );
+            database.execSQL("CREATE INDEX IF NOT EXISTS index_chat_group_members_groupId ON chat_group_members(groupId)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS index_chat_group_members_userId ON chat_group_members(userId)");
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_chat_group_members_groupId_userId ON chat_group_members(groupId, userId)");
+
+            database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS chat_messages (" +
+                            "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "groupId INTEGER NOT NULL, " +
+                            "senderUserId INTEGER NOT NULL, " +
+                            "senderName TEXT, " +
+                            "message TEXT, " +
+                            "createdAt INTEGER NOT NULL, " +
+                            "FOREIGN KEY(groupId) REFERENCES chat_groups(id) ON UPDATE NO ACTION ON DELETE NO ACTION, " +
+                            "FOREIGN KEY(senderUserId) REFERENCES users(id) ON UPDATE NO ACTION ON DELETE NO ACTION" +
+                            ")"
+            );
+            database.execSQL("CREATE INDEX IF NOT EXISTS index_chat_messages_groupId ON chat_messages(groupId)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS index_chat_messages_senderUserId ON chat_messages(senderUserId)");
+        }
+    };
+
+    static final Migration MIGRATION_7_8 = new Migration(7, 8) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE tourist_places ADD COLUMN panorama360Url TEXT NOT NULL DEFAULT ''");
+            database.execSQL(
+                    "UPDATE tourist_places SET panorama360Url = CASE ((id - 1) % 5) " +
+                            "WHEN 0 THEN '" + Panorama360Catalog.PANORAMA_HA_LONG_BAY + "' " +
+                            "WHEN 1 THEN '" + Panorama360Catalog.PANORAMA_HOI_AN + "' " +
+                            "WHEN 2 THEN '" + Panorama360Catalog.PANORAMA_SAPA + "' " +
+                            "WHEN 3 THEN '" + Panorama360Catalog.PANORAMA_PHU_QUOC + "' " +
+                            "ELSE '" + Panorama360Catalog.PANORAMA_DA_LAT + "' " +
+                            "END " +
+                            "WHERE panorama360Url = ''"
+            );
+        }
+    };
+
+    static final Migration MIGRATION_8_9 = new Migration(8, 9) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL(
+                    "UPDATE tourist_places SET panorama360Url = CASE ((id - 1) % 5) " +
+                            "WHEN 0 THEN '" + Panorama360Catalog.PANORAMA_HA_LONG_BAY + "' " +
+                            "WHEN 1 THEN '" + Panorama360Catalog.PANORAMA_HOI_AN + "' " +
+                            "WHEN 2 THEN '" + Panorama360Catalog.PANORAMA_SAPA + "' " +
+                            "WHEN 3 THEN '" + Panorama360Catalog.PANORAMA_PHU_QUOC + "' " +
+                            "ELSE '" + Panorama360Catalog.PANORAMA_DA_LAT + "' " +
+                            "END " +
+                            "WHERE panorama360Url IN (" +
+                            "'" + Panorama360Catalog.LEGACY_PANORAMA_ALMA + "', " +
+                            "'" + Panorama360Catalog.LEGACY_PANORAMA_BMA + "', " +
+                            "'" + Panorama360Catalog.LEGACY_PANORAMA_BRYCE + "', " +
+                            "'" + Panorama360Catalog.LEGACY_PANORAMA_CERRO_TOCO_0 + "', " +
+                            "'" + Panorama360Catalog.LEGACY_PANORAMA_CERRO_TOCO_1 + "'" +
+                            ")"
+            );
+        }
+    };
+
+    static final Migration MIGRATION_9_10 = new Migration(9, 10) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS custom_tours (" +
+                            "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "travelPlanId INTEGER NOT NULL, " +
+                            "createdAt INTEGER NOT NULL, " +
+                            "updatedAt INTEGER NOT NULL, " +
+                            "FOREIGN KEY(travelPlanId) REFERENCES travel_plans(id) ON UPDATE NO ACTION ON DELETE CASCADE" +
+                            ")"
+            );
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_custom_tours_travelPlanId ON custom_tours(travelPlanId)");
+
+            database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS custom_tour_days (" +
+                            "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "customTourId INTEGER NOT NULL, " +
+                            "dayNumber INTEGER NOT NULL, " +
+                            "FOREIGN KEY(customTourId) REFERENCES custom_tours(id) ON UPDATE NO ACTION ON DELETE CASCADE" +
+                            ")"
+            );
+            database.execSQL("CREATE INDEX IF NOT EXISTS index_custom_tour_days_customTourId ON custom_tour_days(customTourId)");
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_custom_tour_days_customTourId_dayNumber ON custom_tour_days(customTourId, dayNumber)");
+
+            database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS custom_tour_stops (" +
+                            "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "dayId INTEGER NOT NULL, " +
+                            "stopOrder INTEGER NOT NULL, " +
+                            "title TEXT, " +
+                            "timeLabel TEXT, " +
+                            "note TEXT, " +
+                            "FOREIGN KEY(dayId) REFERENCES custom_tour_days(id) ON UPDATE NO ACTION ON DELETE CASCADE" +
+                            ")"
+            );
+            database.execSQL("CREATE INDEX IF NOT EXISTS index_custom_tour_stops_dayId ON custom_tour_stops(dayId)");
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_custom_tour_stops_dayId_stopOrder ON custom_tour_stops(dayId, stopOrder)");
         }
     };
 
@@ -75,46 +294,69 @@ public abstract class TravelDatabase extends RoomDatabase {
      * Only if the database is empty
      */
     private static void populateDatabase(TravelDatabase db) {
+        if (db == null) {
+            return;
+        }
+
         UserDao userDao = db.userDao();
         TouristPlaceDao placeDao = db.touristPlaceDao();
         AccommodationDao accommodationDao = db.accommodationDao();
+        boolean shouldSeedUsers;
+        boolean shouldSeedPlaces;
+        boolean shouldSeedAccommodations;
 
-        // Check if database already has data - if so, don't clear it
         try {
-            if (userDao.getUserByEmail("admin@travelling.com") != null) {
-                // Database already has data, don't recreate
-                return;
-            }
+            shouldSeedUsers = userDao.getUserCount() == 0;
+            shouldSeedPlaces = placeDao.getPlaceCount() == 0;
+            shouldSeedAccommodations = accommodationDao.getAccommodationCount() == 0;
         } catch (Exception e) {
-            // Database is empty or has issues, proceed with population
+            shouldSeedUsers = true;
+            shouldSeedPlaces = true;
+            shouldSeedAccommodations = true;
         }
 
-        // Only clear and populate if database is truly empty
-        // Clear existing data
-        userDao.deleteAll();
-        placeDao.deleteAll();
-        accommodationDao.deleteAll();
+        if (!shouldSeedUsers && !shouldSeedPlaces && !shouldSeedAccommodations) {
+            return;
+        }
 
+        if (shouldSeedUsers) {
         // Create default admin user
         User admin = new User();
+        admin.setUsername("admin");
         admin.setEmail("admin@travelling.com");
-        admin.setPassword("admin123");
+        admin.setPassword(PasswordUtils.hashPassword("admin123"));
         admin.setFullName("System Administrator");
         admin.setPhoneNumber("0123456789");
         admin.setAdmin(true);
+        admin.setVip(true);
         admin.setActive(true);
         userDao.insertUser(admin);
 
         // Create default regular user
         User user = new User();
+        user.setUsername("user");
         user.setEmail("user@travelling.com");
-        user.setPassword("user123");
+        user.setPassword(PasswordUtils.hashPassword("user123"));
         user.setFullName("Test User");
         user.setPhoneNumber("0987654321");
         user.setAdmin(false);
+        user.setVip(false);
         user.setActive(true);
         userDao.insertUser(user);
 
+        User vipUser = new User();
+        vipUser.setUsername("vipuser");
+        vipUser.setEmail("vip@travelling.com");
+        vipUser.setPassword(PasswordUtils.hashPassword("vip123"));
+        vipUser.setFullName("VIP User");
+        vipUser.setPhoneNumber("0911222333");
+        vipUser.setAdmin(false);
+        vipUser.setVip(true);
+        vipUser.setActive(true);
+        userDao.insertUser(vipUser);
+        }
+
+        if (shouldSeedPlaces) {
         // Create sample tourist places
         TouristPlace place1 = new TouristPlace();
         place1.setName("Vịnh Hạ Long");
@@ -122,6 +364,7 @@ public abstract class TravelDatabase extends RoomDatabase {
         place1.setLocation("Quảng Ninh, Việt Nam");
         place1.setPrice(500000);
         place1.setImageUrl("https://bcp.cdnchinhphu.vn/Uploaded/duongphuonglien/2020_07_06/ha%20long.jpg");
+        place1.setPanorama360Url(Panorama360Catalog.getSamplePanoramaUrl(0));
         place1.setRating(5);
         place1.setCategory("Thiên nhiên");
         place1.setAvailable(true);
@@ -133,6 +376,7 @@ public abstract class TravelDatabase extends RoomDatabase {
         place2.setLocation("Quảng Nam, Việt Nam");
         place2.setPrice(300000);
         place2.setImageUrl("https://statics.vinpearl.com/hoi-an-ancient-town-2_1689872701.jpg");
+        place2.setPanorama360Url(Panorama360Catalog.getSamplePanoramaUrl(1));
         place2.setRating(5);
         place2.setCategory("Văn hóa");
         place2.setAvailable(true);
@@ -144,6 +388,7 @@ public abstract class TravelDatabase extends RoomDatabase {
         place3.setLocation("Lào Cai, Việt Nam");
         place3.setPrice(400000);
         place3.setImageUrl("https://www.sapa-tour.net/wp-content/uploads/2014/08/Sapa-Rice-Terrace.jpg");
+        place3.setPanorama360Url(Panorama360Catalog.getSamplePanoramaUrl(2));
         place3.setRating(5);
         place3.setCategory("Thiên nhiên");
         place3.setAvailable(true);
@@ -155,6 +400,7 @@ public abstract class TravelDatabase extends RoomDatabase {
         place4.setLocation("Kiên Giang, Việt Nam");
         place4.setPrice(600000);
         place4.setImageUrl("https://www.vietnamvisa.org.vn/wp-content/uploads/2024/08/Phu-Quo-Island-Vietnam.jpg");
+        place4.setPanorama360Url(Panorama360Catalog.getSamplePanoramaUrl(3));
         place4.setRating(5);
         place4.setCategory("Biển đảo");
         place4.setAvailable(true);
@@ -166,11 +412,14 @@ public abstract class TravelDatabase extends RoomDatabase {
         place5.setLocation("Lâm Đồng, Việt Nam");
         place5.setPrice(350000);
         place5.setImageUrl("https://cdn3.ivivu.com/2023/10/du-lich-Da-Lat-ivivu.jpg");
+        place5.setPanorama360Url(Panorama360Catalog.getSamplePanoramaUrl(4));
         place5.setRating(4);
         place5.setCategory("Thành phố");
         place5.setAvailable(true);
         placeDao.insertPlace(place5);
+        }
 
+        if (shouldSeedAccommodations) {
         // Create sample accommodations
         Accommodation hotel1 = new Accommodation();
         hotel1.setName("Luxury Bay Hotel");
@@ -241,5 +490,6 @@ public abstract class TravelDatabase extends RoomDatabase {
         villa1.setImageUrls("[\"https://images.unsplash.com/photo-1613490493576-7fde63acd811\",\"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9\",\"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c\"]");
         villa1.setAvailable(true);
         accommodationDao.insert(villa1);
+        }
     }
 }

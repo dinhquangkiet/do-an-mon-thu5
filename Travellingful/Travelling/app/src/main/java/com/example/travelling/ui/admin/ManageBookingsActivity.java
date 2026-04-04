@@ -16,8 +16,12 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.travelling.R;
 import com.example.travelling.adapters.AdminBookingAdapter;
+import com.example.travelling.database.TravelDatabase;
 import com.example.travelling.database.entity.Booking;
+import com.example.travelling.database.entity.TouristPlace;
 import com.example.travelling.utils.EmailHelper;
+import com.example.travelling.utils.TicketQrEmailHelper;
+import com.example.travelling.utils.TicketQrUtils;
 import com.example.travelling.utils.Utils;
 import com.example.travelling.viewmodels.BookingViewModel;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -201,6 +205,9 @@ public class ManageBookingsActivity extends AppCompatActivity implements AdminBo
                 .setTitle("Xác nhận")
                 .setMessage(message)
                 .setPositiveButton("Xác nhận", (dialog, which) -> {
+                    if ("CONFIRMED".equals(newStatus)) {
+                        TicketQrUtils.ensureTicketCode(booking);
+                    }
                     booking.setStatus(newStatus);
                     bookingViewModel.updateBooking(booking, new BookingViewModel.OnBookingUpdatedListener() {
                         @Override
@@ -224,6 +231,29 @@ public class ManageBookingsActivity extends AppCompatActivity implements AdminBo
     }
 
     private void sendStatusEmail(Booking booking) {
+        if ("CONFIRMED".equals(booking.getStatus())) {
+            TravelDatabase.databaseWriteExecutor.execute(() -> {
+                TouristPlace place = TravelDatabase.getDatabase(getApplicationContext())
+                        .touristPlaceDao()
+                        .getPlaceByIdNow(booking.getPlaceId());
+                String placeName = place != null ? place.getName() : "Dia diem #" + booking.getPlaceId();
+                TicketQrEmailHelper.sendTicketEmail(booking, placeName, new EmailHelper.Callback() {
+                    @Override
+                    public void onSuccess() { /* no-op */ }
+
+                    @Override
+                    public void onError(String message) {
+                        runOnUiThread(() -> Toast.makeText(
+                                ManageBookingsActivity.this,
+                                "Khong gui duoc ve QR: " + message,
+                                Toast.LENGTH_SHORT
+                        ).show());
+                    }
+                });
+            });
+            return;
+        }
+
         String statusVi;
         switch (booking.getStatus()) {
             case "CONFIRMED":

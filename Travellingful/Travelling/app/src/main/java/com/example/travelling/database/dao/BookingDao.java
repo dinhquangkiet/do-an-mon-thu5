@@ -28,6 +28,12 @@ public interface BookingDao {
     
     @Query("SELECT * FROM bookings WHERE id = :id")
     LiveData<Booking> getBookingById(int id);
+
+    @Query("SELECT * FROM bookings WHERE id = :id LIMIT 1")
+    Booking getBookingByIdNow(int id);
+
+    @Query("SELECT * FROM bookings WHERE ticketCode = :ticketCode LIMIT 1")
+    Booking getBookingByTicketCodeNow(String ticketCode);
     
     @Query("SELECT * FROM bookings ORDER BY createdAt DESC")
     LiveData<List<Booking>> getAllBookings();

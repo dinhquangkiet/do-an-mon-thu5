@@ -6,20 +6,26 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.bumptech.glide.Glide;
 import com.example.travelling.R;
 import com.example.travelling.database.entity.Accommodation;
 import com.google.android.material.card.MaterialCardView;
+
+import org.json.JSONArray;
+
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 
 public class AccommodationAdapter extends RecyclerView.Adapter<AccommodationAdapter.AccommodationViewHolder> {
-    private Context context;
+    private final Context context;
     private List<Accommodation> accommodations;
     private OnAccommodationClickListener listener;
-    private NumberFormat currencyFormat;
+    private final NumberFormat currencyFormat;
 
     public interface OnAccommodationClickListener {
         void onAccommodationClick(Accommodation accommodation);
@@ -49,19 +55,22 @@ public class AccommodationAdapter extends RecyclerView.Adapter<AccommodationAdap
         holder.textName.setText(accommodation.getName());
         holder.textAddress.setText(accommodation.getAddress());
         holder.textType.setText(getTypeDisplayName(accommodation.getType()));
-        holder.textPrice.setText(currencyFormat.format(accommodation.getPricePerNight()) + "/đêm");
-        holder.textRating.setText(String.format("%.1f", accommodation.getRating()));
-        holder.textMaxGuests.setText("Tối đa " + accommodation.getMaxGuests() + " khách");
+        holder.textPrice.setText(currencyFormat.format(accommodation.getPricePerNight()) + "/dem");
+        holder.textRating.setText(String.format(Locale.US, "%.1f", accommodation.getRating()));
+        holder.textMaxGuests.setText("Toi da " + accommodation.getMaxGuests() + " khach");
 
-        // Set click listener
         holder.cardView.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onAccommodationClick(accommodation);
             }
         });
 
-        // Load image (placeholder for now)
-        holder.imageView.setImageResource(getTypeImageResource(accommodation.getType()));
+        Glide.with(context)
+                .load(getFirstImageUrl(accommodation.getImageUrls()))
+                .placeholder(getTypeImageResource(accommodation.getType()))
+                .error(getTypeImageResource(accommodation.getType()))
+                .centerCrop()
+                .into(holder.imageView);
     }
 
     @Override
@@ -76,13 +85,20 @@ public class AccommodationAdapter extends RecyclerView.Adapter<AccommodationAdap
 
     private String getTypeDisplayName(String type) {
         switch (type) {
-            case "HOTEL": return "Khách sạn";
-            case "BOUTIQUE": return "Boutique";
-            case "HOSTEL": return "Hostel";
-            case "RESORT": return "Resort";
-            case "VILLA": return "Villa";
-            case "APARTMENT": return "Căn hộ";
-            default: return type;
+            case "HOTEL":
+                return "Khach san";
+            case "BOUTIQUE":
+                return "Boutique";
+            case "HOSTEL":
+                return "Hostel";
+            case "RESORT":
+                return "Resort";
+            case "VILLA":
+                return "Villa";
+            case "APARTMENT":
+                return "Can ho";
+            default:
+                return type;
         }
     }
 
@@ -104,10 +120,32 @@ public class AccommodationAdapter extends RecyclerView.Adapter<AccommodationAdap
         }
     }
 
+    private String getFirstImageUrl(String imageUrlsJson) {
+        if (imageUrlsJson == null || imageUrlsJson.trim().isEmpty()) {
+            return null;
+        }
+
+        try {
+            JSONArray imageArray = new JSONArray(imageUrlsJson);
+            if (imageArray.length() == 0) {
+                return null;
+            }
+            String firstImage = imageArray.optString(0, null);
+            return firstImage == null || firstImage.trim().isEmpty() ? null : firstImage;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     public static class AccommodationViewHolder extends RecyclerView.ViewHolder {
         MaterialCardView cardView;
         ImageView imageView;
-        TextView textName, textAddress, textType, textPrice, textRating, textMaxGuests;
+        TextView textName;
+        TextView textAddress;
+        TextView textType;
+        TextView textPrice;
+        TextView textRating;
+        TextView textMaxGuests;
 
         public AccommodationViewHolder(@NonNull View itemView) {
             super(itemView);

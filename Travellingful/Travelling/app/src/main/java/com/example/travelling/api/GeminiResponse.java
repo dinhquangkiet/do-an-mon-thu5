@@ -1,5 +1,9 @@
 package com.example.travelling.api;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
 public class GeminiResponse {
 
     private Choice[] choices;
@@ -29,10 +33,34 @@ public class GeminiResponse {
     }
 
     public static class Message {
-        private String content;
+        private JsonElement content;
 
         public String getContent() {
-            return content;
+            if (content == null || content.isJsonNull()) {
+                return null;
+            }
+            if (content.isJsonPrimitive()) {
+                return content.getAsString();
+            }
+            if (content.isJsonArray()) {
+                JsonArray array = content.getAsJsonArray();
+                StringBuilder builder = new StringBuilder();
+                for (JsonElement element : array) {
+                    if (!element.isJsonObject()) {
+                        continue;
+                    }
+                    JsonObject object = element.getAsJsonObject();
+                    JsonElement text = object.get("text");
+                    if (text != null && !text.isJsonNull()) {
+                        if (builder.length() > 0) {
+                            builder.append('\n');
+                        }
+                        builder.append(text.getAsString());
+                    }
+                }
+                return builder.length() == 0 ? null : builder.toString();
+            }
+            return content.toString();
         }
     }
 

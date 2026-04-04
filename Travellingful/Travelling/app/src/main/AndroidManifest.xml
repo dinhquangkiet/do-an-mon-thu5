@@ -46,9 +46,21 @@
         <activity
             android:name=".ui.activities.PlaceDetailActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.activities.Panorama360Activity"
+            android:exported="false" />
             
         <activity
             android:name=".ui.booking.BookingActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.chat.ChatGroupsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.chat.GroupChatActivity"
             android:exported="false" />
 
         <!-- Accommodation Activities -->
@@ -75,6 +87,10 @@
             
         <activity
             android:name=".ui.admin.ManageBookingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.admin.VerifyTicketQrActivity"
             android:exported="false" />
             
         <activity

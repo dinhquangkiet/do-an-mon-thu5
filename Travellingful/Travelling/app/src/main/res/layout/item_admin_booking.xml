@@ -3,11 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="4dp"
-    app:strokeWidth="1dp"
-    app:strokeColor="@color/divider">
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="@color/surface_card"
+    app:cardCornerRadius="22dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/outline_soft"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,12 +16,11 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Booking Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="8dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -32,19 +32,19 @@
                     android:id="@+id/textCustomerName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tên khách hàng"
+                    android:text="Ten khach hang"
+                    android:textColor="@color/text_primary"
                     android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@android:color/black" />
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/textCustomerEmail"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Email"
-                    android:textSize="14sp"
+                    android:layout_marginTop="2dp"
+                    android:text="customer@email.com"
                     android:textColor="@color/text_secondary"
-                    android:layout_marginTop="2dp" />
+                    android:textSize="13sp" />
 
             </LinearLayout>
 
@@ -52,53 +52,30 @@
                 android:id="@+id/textStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Chờ xử lý"
-                android:textSize="12sp"
-                android:textColor="@color/white"
                 android:background="@drawable/bg_status_pending"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp" />
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="6dp"
+                android:text="Cho xu ly"
+                android:textColor="@android:color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
 
-        <!-- Customer Info -->
+        <TextView
+            android:id="@+id/textCustomerPhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="0123456789"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="8dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="📞 "
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/textCustomerPhone"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Số điện thoại"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/textNumberOfPeople"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="2 người"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="@color/primary_blue" />
-
-        </LinearLayout>
-
-        <!-- Booking Details -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="8dp">
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -109,15 +86,17 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Ngày đặt:"
-                    android:textSize="12sp"
-                    android:textColor="@color/text_secondary" />
+                    android:text="Ngay dat"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/textBookingDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="01/01/2024"
+                    android:layout_marginTop="4dp"
+                    android:text="01/04/2026"
+                    android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -132,106 +111,113 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Ngày tham quan:"
-                    android:textSize="12sp"
-                    android:textColor="@color/text_secondary" />
+                    android:text="Ngay tham quan"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/textVisitDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="05/01/2024"
+                    android:layout_marginTop="4dp"
+                    android:text="05/04/2026"
+                    android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
             </LinearLayout>
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:gravity="end">
+                android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tổng tiền:"
-                    android:textSize="12sp"
-                    android:textColor="@color/text_secondary" />
+                    android:text="So nguoi"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
 
                 <TextView
-                    android:id="@+id/textTotalPrice"
+                    android:id="@+id/textNumberOfPeople"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="500,000 VNĐ"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/accent_green" />
+                    android:layout_marginTop="4dp"
+                    android:text="2 nguoi"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
             </LinearLayout>
 
         </LinearLayout>
 
-        <!-- Notes -->
+        <TextView
+            android:id="@+id/textTotalPrice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_price_pill"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
+            android:text="500.000 VND"
+            android:textColor="@color/accent_green"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
         <TextView
             android:id="@+id/textNotes"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Ghi chú booking"
-            android:textSize="14sp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_surface_subtle"
+            android:padding="12dp"
+            android:text="Ghi chu booking"
             android:textColor="@color/text_secondary"
-            android:background="@color/light_background"
-            android:padding="8dp"
-            android:layout_marginBottom="12dp" />
+            android:textSize="13sp" />
 
-        <!-- Actions -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="end">
+            android:layout_marginTop="14dp"
+            android:gravity="end"
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnConfirm"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:text="Xác nhận"
-                android:textSize="12sp"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                app:icon="@android:drawable/ic_menu_upload"
-                app:iconSize="16dp"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
                 android:layout_marginEnd="8dp"
-                app:strokeColor="@color/accent_green"
+                android:text="Xac nhan"
                 android:textColor="@color/accent_green"
-                app:iconTint="@color/accent_green" />
+                app:icon="@android:drawable/ic_menu_upload"
+                app:iconTint="@color/accent_green"
+                app:strokeColor="@color/accent_green" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancel"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:text="Hủy"
-                android:textSize="12sp"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                app:icon="@android:drawable/ic_menu_close_clear_cancel"
-                app:iconSize="16dp"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
                 android:layout_marginEnd="8dp"
-                app:strokeColor="@color/secondary_orange"
-                android:textColor="@color/secondary_orange"
-                app:iconTint="@color/secondary_orange" />
+                android:text="Huy"
+                android:textColor="@color/secondary"
+                app:icon="@android:drawable/ic_menu_close_clear_cancel"
+                app:iconTint="@color/secondary"
+                app:strokeColor="@color/secondary" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDelete"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:text="Xóa"
-                android:textSize="12sp"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="Xoa"
+                android:textColor="@color/status_cancelled"
                 app:icon="@android:drawable/ic_menu_delete"
-                app:iconSize="16dp"
-                app:strokeColor="@android:color/holo_red_dark"
-                android:textColor="@android:color/holo_red_dark"
-                app:iconTint="@android:color/holo_red_dark" />
+                app:iconTint="@color/status_cancelled"
+                app:strokeColor="@color/status_cancelled" />
 
         </LinearLayout>
 

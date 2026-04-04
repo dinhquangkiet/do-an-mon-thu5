@@ -24,7 +24,13 @@ public class Booking {
     private int numberOfPeople;
     private long bookingDate;
     private long visitDate;
+    private double originalPrice;
     private double totalPrice;
+    private boolean depositRequired;
+    private double depositAmount;
+    private String ticketCode;
+    private boolean qrCheckedIn;
+    private long qrCheckedInAt;
     private String status; // PENDING, CONFIRMED, CANCELLED
     private String notes;
     private long createdAt;
@@ -42,7 +48,13 @@ public class Booking {
         this.customerPhone = customerPhone;
         this.numberOfPeople = numberOfPeople;
         this.visitDate = visitDate;
+        this.originalPrice = totalPrice;
         this.totalPrice = totalPrice;
+        this.depositRequired = true;
+        this.depositAmount = 0d;
+        this.ticketCode = "";
+        this.qrCheckedIn = false;
+        this.qrCheckedInAt = 0L;
         this.status = "PENDING";
         this.createdAt = System.currentTimeMillis();
         this.bookingDate = System.currentTimeMillis();
@@ -75,9 +87,27 @@ public class Booking {
     
     public long getVisitDate() { return visitDate; }
     public void setVisitDate(long visitDate) { this.visitDate = visitDate; }
+
+    public double getOriginalPrice() { return originalPrice; }
+    public void setOriginalPrice(double originalPrice) { this.originalPrice = originalPrice; }
     
     public double getTotalPrice() { return totalPrice; }
     public void setTotalPrice(double totalPrice) { this.totalPrice = totalPrice; }
+
+    public boolean isDepositRequired() { return depositRequired; }
+    public void setDepositRequired(boolean depositRequired) { this.depositRequired = depositRequired; }
+
+    public double getDepositAmount() { return depositAmount; }
+    public void setDepositAmount(double depositAmount) { this.depositAmount = depositAmount; }
+
+    public String getTicketCode() { return ticketCode; }
+    public void setTicketCode(String ticketCode) { this.ticketCode = ticketCode; }
+
+    public boolean isQrCheckedIn() { return qrCheckedIn; }
+    public void setQrCheckedIn(boolean qrCheckedIn) { this.qrCheckedIn = qrCheckedIn; }
+
+    public long getQrCheckedInAt() { return qrCheckedInAt; }
+    public void setQrCheckedInAt(long qrCheckedInAt) { this.qrCheckedInAt = qrCheckedInAt; }
     
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

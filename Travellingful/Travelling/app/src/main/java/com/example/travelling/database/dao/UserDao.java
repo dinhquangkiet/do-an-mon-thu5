@@ -22,9 +22,15 @@ public interface UserDao {
     
     @Query("SELECT * FROM users WHERE username = :username")
     User getUserByUsername(String username);
-    
+
+    @Query("SELECT * FROM users WHERE username = :username AND isActive = 1 LIMIT 1")
+    User getActiveUserByUsername(String username);
+
     @Query("SELECT * FROM users WHERE email = :email")
     User getUserByEmail(String email);
+
+    @Query("SELECT * FROM users WHERE email = :email AND isActive = 1 LIMIT 1")
+    User getActiveUserByEmail(String email);
     
     @Query("SELECT * FROM users WHERE email = :email")
     LiveData<User> getUserByEmailLive(String email);
@@ -40,6 +46,9 @@ public interface UserDao {
     
     @Query("SELECT COUNT(*) FROM users WHERE isAdmin = 0 AND isActive = 1")
     LiveData<Integer> getActiveUserCount();
+
+    @Query("SELECT COUNT(*) FROM users")
+    int getUserCount();
     
     @Insert
     long insertUser(User user);
@@ -58,4 +67,7 @@ public interface UserDao {
 
     @Query("UPDATE users SET isActive = 1 WHERE id = :userId")
     void activateUser(int userId);
+
+    @Query("UPDATE users SET password = :hashedPassword WHERE id = :userId")
+    void updatePasswordById(int userId, String hashedPassword);
 }

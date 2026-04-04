@@ -15,11 +15,14 @@ public class User {
     private String fullName;
     private String phoneNumber;
     private boolean isAdmin;
+    private boolean isVip;
     private boolean isActive;
     private long createdAt;
     
     // Constructors
-    public User() {}
+    public User() {
+        this.createdAt = System.currentTimeMillis();
+    }
     
     @Ignore
     public User(String username, String email, String password, String fullName, 
@@ -30,6 +33,7 @@ public class User {
         this.fullName = fullName;
         this.phoneNumber = phoneNumber;
         this.isAdmin = isAdmin;
+        this.isVip = false;
         this.isActive = isActive;
         this.createdAt = System.currentTimeMillis();
     }
@@ -55,6 +59,9 @@ public class User {
     
     public boolean isAdmin() { return isAdmin; }
     public void setAdmin(boolean admin) { isAdmin = admin; }
+
+    public boolean isVip() { return isVip; }
+    public void setVip(boolean vip) { isVip = vip; }
     
     public boolean isActive() { return isActive; }
     public void setActive(boolean active) { isActive = active; }

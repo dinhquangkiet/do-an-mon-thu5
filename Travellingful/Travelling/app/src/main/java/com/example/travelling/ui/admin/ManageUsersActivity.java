@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -18,6 +19,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.example.travelling.R;
 import com.example.travelling.adapters.AdminUserAdapter;
 import com.example.travelling.database.entity.User;
+import com.example.travelling.utils.PasswordUtils;
 import com.example.travelling.viewmodel.UserViewModel;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
@@ -29,9 +31,9 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
 
 public class ManageUsersActivity extends AppCompatActivity implements AdminUserAdapter.OnUserActionListener {
     private MaterialToolbar toolbar;
@@ -186,10 +188,14 @@ public class ManageUsersActivity extends AppCompatActivity implements AdminUserA
         if (currentSearchQuery.isEmpty()) return true;
         
         String query = currentSearchQuery.toLowerCase();
-        return user.getFullName().toLowerCase().contains(query) ||
-               user.getEmail().toLowerCase().contains(query) ||
-               (user.getPhoneNumber() != null && user.getPhoneNumber().contains(query)) ||
-               user.getUsername().toLowerCase().contains(query);
+        String fullName = user.getFullName() != null ? user.getFullName().toLowerCase() : "";
+        String email = user.getEmail() != null ? user.getEmail().toLowerCase() : "";
+        String phone = user.getPhoneNumber() != null ? user.getPhoneNumber() : "";
+        String username = user.getUsername() != null ? user.getUsername().toLowerCase() : "";
+        return fullName.contains(query) ||
+               email.contains(query) ||
+               phone.contains(query) ||
+               username.contains(query);
     }
 
     private boolean matchesFilter(User user) {
@@ -265,17 +271,19 @@ public class ManageUsersActivity extends AppCompatActivity implements AdminUserA
         TextInputEditText editFullName = dialogView.findViewById(R.id.editFullName);
         TextInputEditText editEmail = dialogView.findViewById(R.id.editEmail);
         TextInputEditText editPhone = dialogView.findViewById(R.id.editPhone);
+        CheckBox checkVip = dialogView.findViewById(R.id.checkVip);
         
         editFullName.setText(user.getFullName());
         editEmail.setText(user.getEmail());
         editPhone.setText(user.getPhoneNumber());
+        checkVip.setChecked(user.isVip());
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Chỉnh sửa người dùng")
                 .setView(dialogView)
                 .setPositiveButton("Lưu", (dialog, which) -> {
                     String fullName = editFullName.getText().toString().trim();
-                    String email = editEmail.getText().toString().trim();
+                    String email = editEmail.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
                     String phone = editPhone.getText().toString().trim();
 
                     if (fullName.isEmpty() || email.isEmpty()) {
@@ -286,6 +294,7 @@ public class ManageUsersActivity extends AppCompatActivity implements AdminUserA
                     user.setFullName(fullName);
                     user.setEmail(email);
                     user.setPhoneNumber(phone);
+                    user.setVip(checkVip.isChecked());
                     
                     userViewModel.update(user);
                     Toast.makeText(this, "Đã cập nhật thông tin thành công", Toast.LENGTH_SHORT).show();
@@ -303,6 +312,7 @@ public class ManageUsersActivity extends AppCompatActivity implements AdminUserA
         TextInputEditText editPhone = dialogView.findViewById(R.id.editPhone);
         TextInputEditText editPassword = dialogView.findViewById(R.id.editPassword);
         ChipGroup chipGroupRole = dialogView.findViewById(R.id.chipGroupRole);
+        CheckBox checkVip = dialogView.findViewById(R.id.checkVip);
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Thêm người dùng mới")
@@ -310,7 +320,7 @@ public class ManageUsersActivity extends AppCompatActivity implements AdminUserA
                 .setPositiveButton("Thêm", (dialog, which) -> {
                     String username = editUsername.getText().toString().trim();
                     String fullName = editFullName.getText().toString().trim();
-                    String email = editEmail.getText().toString().trim();
+                    String email = editEmail.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
                     String phone = editPhone.getText().toString().trim();
                     String password = editPassword.getText().toString().trim();
                     boolean isAdmin = chipGroupRole.getCheckedChipId() == R.id.chipAdmin;
@@ -344,7 +354,16 @@ public class ManageUsersActivity extends AppCompatActivity implements AdminUserA
                             }
 
                             // Create new user
-                            User newUser = new User(username, email, password, fullName, phone, isAdmin, true);
+                            User newUser = new User(
+                                    username,
+                                    email,
+                                    PasswordUtils.hashPassword(password),
+                                    fullName,
+                                    phone,
+                                    isAdmin,
+                                    true
+                            );
+                            newUser.setVip(checkVip.isChecked());
                             userViewModel.insert(newUser);
                             
                             runOnUiThread(() -> {

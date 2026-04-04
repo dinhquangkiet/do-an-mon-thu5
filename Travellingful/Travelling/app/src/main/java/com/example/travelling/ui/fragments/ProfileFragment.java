@@ -143,6 +143,10 @@ public class ProfileFragment extends Fragment {
             textUserRole.setBackgroundResource(R.drawable.bg_status_confirmed);
             // Show admin access card for admin users
             cardAdminAccess.setVisibility(View.VISIBLE);
+        } else if (user.isVip()) {
+            textUserRole.setText("VIP User");
+            textUserRole.setBackgroundResource(R.drawable.bg_status_confirmed);
+            cardAdminAccess.setVisibility(View.GONE);
         } else {
             textUserRole.setText("User");
             textUserRole.setBackgroundResource(R.drawable.bg_status_pending);

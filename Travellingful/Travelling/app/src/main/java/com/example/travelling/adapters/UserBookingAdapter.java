@@ -5,33 +5,42 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.example.travelling.R;
-import com.example.travelling.database.entity.Booking;
 import com.example.travelling.database.entity.AccommodationBooking;
+import com.example.travelling.database.entity.Booking;
+import com.example.travelling.utils.Utils;
+import com.example.travelling.utils.TicketPassPolicy;
 import com.google.android.material.button.MaterialButton;
+
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 public class UserBookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private static final int TYPE_TOURIST_BOOKING = 0;
     private static final int TYPE_ACCOMMODATION_BOOKING = 1;
 
-    private Context context;
-    private List<Object> bookings; // Mixed list of Booking and AccommodationBooking objects
+    private final Context context;
+    private final List<Object> bookings;
+    private final SimpleDateFormat dateFormat;
+    private final NumberFormat currencyFormat;
+    private final Set<Integer> activePassBookingIds = new HashSet<>();
     private OnBookingActionListener listener;
-    private SimpleDateFormat dateFormat;
-    private NumberFormat currencyFormat;
 
     public interface OnBookingActionListener {
         void onViewBookingDetails(Booking booking);
         void onEditBooking(Booking booking);
         void onCancelBooking(Booking booking);
+        void onPassBooking(Booking booking);
     }
 
     public UserBookingAdapter(Context context, List<Object> bookings) {
@@ -45,15 +54,24 @@ public class UserBookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         this.listener = listener;
     }
 
+    public void updateActivePassBookings(Set<Integer> bookingIds) {
+        activePassBookingIds.clear();
+        if (bookingIds != null) {
+            activePassBookingIds.addAll(bookingIds);
+        }
+        notifyDataSetChanged();
+    }
+
     @Override
     public int getItemViewType(int position) {
         Object item = bookings.get(position);
         if (item instanceof Booking) {
             return TYPE_TOURIST_BOOKING;
-        } else if (item instanceof AccommodationBooking) {
+        }
+        if (item instanceof AccommodationBooking) {
             return TYPE_ACCOMMODATION_BOOKING;
         }
-        return TYPE_TOURIST_BOOKING; // Default
+        return TYPE_TOURIST_BOOKING;
     }
 
     @NonNull
@@ -62,10 +80,10 @@ public class UserBookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         if (viewType == TYPE_TOURIST_BOOKING) {
             View view = LayoutInflater.from(context).inflate(R.layout.item_user_booking, parent, false);
             return new TouristBookingViewHolder(view);
-        } else {
-            View view = LayoutInflater.from(context).inflate(R.layout.item_accommodation_booking, parent, false);
-            return new AccommodationBookingViewHolder(view);
         }
+
+        View view = LayoutInflater.from(context).inflate(R.layout.item_accommodation_booking, parent, false);
+        return new AccommodationBookingViewHolder(view);
     }
 
     @Override
@@ -80,18 +98,32 @@ public class UserBookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     }
 
     private void bindTouristBooking(TouristBookingViewHolder holder, Booking booking) {
+        boolean isPassListed = activePassBookingIds.contains(booking.getId());
+        boolean eligibleForPass = TicketPassPolicy.isEligibleForPass(booking);
+        double originalPrice = TicketPassPolicy.getOriginalPrice(booking);
+
         holder.textBookingId.setText("Booking #" + booking.getId());
         holder.textCustomerName.setText(booking.getCustomerName());
-        holder.textPlaceId.setText("Địa điểm: #" + booking.getPlaceId());
-        holder.textNumberOfPeople.setText("Số người: " + booking.getNumberOfPeople());
-        holder.textVisitDate.setText("Ngày thăm: " + dateFormat.format(new Date(booking.getVisitDate())));
-        holder.textTotalPrice.setText(currencyFormat.format(booking.getTotalPrice()));
+        holder.textPlaceId.setText("Dia diem: #" + booking.getPlaceId());
+        holder.textNumberOfPeople.setText("So nguoi: " + booking.getNumberOfPeople());
+        holder.textVisitDate.setText("Ngay tham: " + dateFormat.format(new Date(booking.getVisitDate())));
         holder.textStatus.setText(getStatusText(booking.getStatus()));
+        holder.textPassStatus.setVisibility(isPassListed ? View.VISIBLE : View.GONE);
+        holder.textPassStatus.setText(isPassListed ? "Dang tren san pass" : "");
 
-        // Set status color
+        if (Math.abs(originalPrice - booking.getTotalPrice()) > 0.01d) {
+            holder.textTotalPrice.setText("Gia pass: " + currencyFormat.format(booking.getTotalPrice()));
+        } else {
+            holder.textTotalPrice.setText(currencyFormat.format(booking.getTotalPrice()));
+        }
+        if (booking.isDepositRequired()) {
+            holder.textDepositInfo.setText("Coc truoc: " + Utils.formatPrice(booking.getDepositAmount()));
+        } else {
+            holder.textDepositInfo.setText("Khong can coc (VIP)");
+        }
+
         setStatusColor(holder.textStatus, booking.getStatus());
 
-        // Button listeners
         holder.buttonViewDetails.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onViewBookingDetails(booking);
@@ -110,56 +142,56 @@ public class UserBookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             }
         });
 
-        // Show/hide buttons based on status
-        boolean canEdit = "PENDING".equals(booking.getStatus());
-        boolean canCancel = "PENDING".equals(booking.getStatus()) || "CONFIRMED".equals(booking.getStatus());
+        holder.buttonPass.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onPassBooking(booking);
+            }
+        });
+
+        boolean canEdit = "PENDING".equals(booking.getStatus()) && !isPassListed;
+        boolean canCancel = ("PENDING".equals(booking.getStatus()) || "CONFIRMED".equals(booking.getStatus())) && !isPassListed;
+        boolean canPass = isPassListed || eligibleForPass;
 
         holder.buttonEdit.setVisibility(canEdit ? View.VISIBLE : View.GONE);
         holder.buttonCancel.setVisibility(canCancel ? View.VISIBLE : View.GONE);
+        holder.buttonPass.setVisibility(canPass ? View.VISIBLE : View.GONE);
+        holder.buttonPass.setText(isPassListed ? "Huy pass" : "Pass ve");
     }
 
     private void bindAccommodationBooking(AccommodationBookingViewHolder holder, AccommodationBooking booking) {
         holder.textBookingId.setText("Booking #" + booking.getId());
         holder.textCustomerName.setText(booking.getCustomerName());
-        holder.textAccommodationId.setText("Chỗ nghỉ: #" + booking.getAccommodationId());
-        holder.textNumberOfGuests.setText("Số khách: " + booking.getNumberOfGuests());
-        holder.textNumberOfNights.setText("Số đêm: " + booking.getNumberOfNights());
-        holder.textCheckInDate.setText("Nhận phòng: " + dateFormat.format(new Date(booking.getCheckInDate())));
-        holder.textCheckOutDate.setText("Trả phòng: " + dateFormat.format(new Date(booking.getCheckOutDate())));
+        holder.textAccommodationId.setText("Cho nghi: #" + booking.getAccommodationId());
+        holder.textNumberOfGuests.setText("So khach: " + booking.getNumberOfGuests());
+        holder.textNumberOfNights.setText("So dem: " + booking.getNumberOfNights());
+        holder.textCheckInDate.setText("Nhan phong: " + dateFormat.format(new Date(booking.getCheckInDate())));
+        holder.textCheckOutDate.setText("Tra phong: " + dateFormat.format(new Date(booking.getCheckOutDate())));
         holder.textTotalPrice.setText(currencyFormat.format(booking.getTotalPrice()));
         holder.textStatus.setText(getStatusText(booking.getStatus()));
 
-        // Set status color
         setStatusColor(holder.textStatus, booking.getStatus());
 
-        // Button listeners for accommodation bookings
         holder.buttonViewDetails.setOnClickListener(v -> {
-            if (context instanceof androidx.fragment.app.FragmentActivity) {
-                // We need to cast to get access to the fragment
-                // This is a bit hacky, but works for our use case
-                if (listener instanceof com.example.travelling.ui.fragments.BookingsFragment) {
-                    ((com.example.travelling.ui.fragments.BookingsFragment) listener).onViewAccommodationBookingDetails(booking);
-                }
+            if (context instanceof androidx.fragment.app.FragmentActivity
+                    && listener instanceof com.example.travelling.ui.fragments.BookingsFragment) {
+                ((com.example.travelling.ui.fragments.BookingsFragment) listener).onViewAccommodationBookingDetails(booking);
             }
         });
 
         holder.buttonEdit.setOnClickListener(v -> {
-            if (context instanceof androidx.fragment.app.FragmentActivity) {
-                if (listener instanceof com.example.travelling.ui.fragments.BookingsFragment) {
-                    ((com.example.travelling.ui.fragments.BookingsFragment) listener).onEditAccommodationBooking(booking);
-                }
+            if (context instanceof androidx.fragment.app.FragmentActivity
+                    && listener instanceof com.example.travelling.ui.fragments.BookingsFragment) {
+                ((com.example.travelling.ui.fragments.BookingsFragment) listener).onEditAccommodationBooking(booking);
             }
         });
 
         holder.buttonCancel.setOnClickListener(v -> {
-            if (context instanceof androidx.fragment.app.FragmentActivity) {
-                if (listener instanceof com.example.travelling.ui.fragments.BookingsFragment) {
-                    ((com.example.travelling.ui.fragments.BookingsFragment) listener).onCancelAccommodationBooking(booking);
-                }
+            if (context instanceof androidx.fragment.app.FragmentActivity
+                    && listener instanceof com.example.travelling.ui.fragments.BookingsFragment) {
+                ((com.example.travelling.ui.fragments.BookingsFragment) listener).onCancelAccommodationBooking(booking);
             }
         });
 
-        // Show/hide buttons based on status
         boolean canEdit = "PENDING".equals(booking.getStatus());
         boolean canCancel = "PENDING".equals(booking.getStatus()) || "CONFIRMED".equals(booking.getStatus());
 
@@ -170,13 +202,13 @@ public class UserBookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     private String getStatusText(String status) {
         switch (status) {
             case "PENDING":
-                return "Chờ xác nhận";
+                return "Cho xac nhan";
             case "CONFIRMED":
-                return "Đã xác nhận";
+                return "Da xac nhan";
             case "COMPLETED":
-                return "Đã hoàn thành";
+                return "Da hoan thanh";
             case "CANCELLED":
-                return "Đã hủy";
+                return "Da huy";
             default:
                 return status;
         }
@@ -209,36 +241,36 @@ public class UserBookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         return bookings.size();
     }
 
-    // Update methods for different booking types
     public void updateTouristBookings(List<Booking> touristBookings) {
-        this.bookings.clear();
+        bookings.clear();
         if (touristBookings != null) {
-            this.bookings.addAll(touristBookings);
+            bookings.addAll(touristBookings);
         }
         notifyDataSetChanged();
     }
 
     public void updateAccommodationBookings(List<AccommodationBooking> accommodationBookings) {
-        this.bookings.clear();
+        bookings.clear();
         if (accommodationBookings != null) {
-            this.bookings.addAll(accommodationBookings);
+            bookings.addAll(accommodationBookings);
         }
         notifyDataSetChanged();
     }
 
-    public void updateBookings(List<Object> mixedBookings) {
-        this.bookings.clear();
-        if (mixedBookings != null) {
-            this.bookings.addAll(mixedBookings);
-        }
-        notifyDataSetChanged();
-    }
-
-    // ViewHolder for tourist place bookings
     public static class TouristBookingViewHolder extends RecyclerView.ViewHolder {
-        TextView textBookingId, textCustomerName, textPlaceId, textNumberOfPeople,
-                textVisitDate, textTotalPrice, textStatus;
-        MaterialButton buttonViewDetails, buttonEdit, buttonCancel;
+        TextView textBookingId;
+        TextView textCustomerName;
+        TextView textPlaceId;
+        TextView textNumberOfPeople;
+        TextView textVisitDate;
+        TextView textTotalPrice;
+        TextView textDepositInfo;
+        TextView textStatus;
+        TextView textPassStatus;
+        MaterialButton buttonViewDetails;
+        MaterialButton buttonEdit;
+        MaterialButton buttonCancel;
+        MaterialButton buttonPass;
 
         public TouristBookingViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -248,18 +280,29 @@ public class UserBookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             textNumberOfPeople = itemView.findViewById(R.id.textNumberOfPeople);
             textVisitDate = itemView.findViewById(R.id.textVisitDate);
             textTotalPrice = itemView.findViewById(R.id.textTotalPrice);
+            textDepositInfo = itemView.findViewById(R.id.textDepositInfo);
             textStatus = itemView.findViewById(R.id.textStatus);
+            textPassStatus = itemView.findViewById(R.id.textPassStatus);
             buttonViewDetails = itemView.findViewById(R.id.buttonViewDetails);
             buttonEdit = itemView.findViewById(R.id.buttonEdit);
             buttonCancel = itemView.findViewById(R.id.buttonCancel);
+            buttonPass = itemView.findViewById(R.id.buttonPass);
         }
     }
 
-    // ViewHolder for accommodation bookings
     public static class AccommodationBookingViewHolder extends RecyclerView.ViewHolder {
-        TextView textBookingId, textCustomerName, textAccommodationId, textNumberOfGuests,
-                textNumberOfNights, textCheckInDate, textCheckOutDate, textTotalPrice, textStatus;
-        MaterialButton buttonViewDetails, buttonEdit, buttonCancel;
+        TextView textBookingId;
+        TextView textCustomerName;
+        TextView textAccommodationId;
+        TextView textNumberOfGuests;
+        TextView textNumberOfNights;
+        TextView textCheckInDate;
+        TextView textCheckOutDate;
+        TextView textTotalPrice;
+        TextView textStatus;
+        MaterialButton buttonViewDetails;
+        MaterialButton buttonEdit;
+        MaterialButton buttonCancel;
 
         public AccommodationBookingViewHolder(@NonNull View itemView) {
             super(itemView);
