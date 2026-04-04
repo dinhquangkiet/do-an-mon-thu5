@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Travelling"
+        tools:targetApi="31">
+        
+        <!-- Main Activity (Splash) -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Travelling.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        
+        <!-- Auth Activities -->
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Travelling.NoActionBar" />
+            
+        <activity
+            android:name=".ui.auth.RegisterActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Travelling.NoActionBar" />
+        
+        <!-- Main Activities -->
+        <activity
+            android:name=".ui.main.HomeActivity"
+            android:exported="false" />
+            
+        <activity
+            android:name=".ui.activities.PlaceDetailActivity"
+            android:exported="false" />
+            
+        <activity
+            android:name=".ui.booking.BookingActivity"
+            android:exported="false" />
+
+        <!-- Accommodation Activities -->
+        <activity
+            android:name=".ui.activities.AccommodationDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.activities.BookAccommodationActivity"
+            android:exported="false" />
+
+        <!-- Admin Activities -->
+        <activity
+            android:name=".ui.admin.AdminDashboardActivity"
+            android:exported="false" />
+            
+        <activity
+            android:name=".ui.admin.ManagePlacesActivity"
+            android:exported="false" />
+            
+        <activity
+            android:name=".ui.admin.ManageUsersActivity"
+            android:exported="false" />
+            
+        <activity
+            android:name=".ui.admin.ManageBookingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.admin.VerifyTicketQrActivity"
+            android:exported="false" />
+            
+        <activity
+            android:name=".ui.admin.ManageAccommodationBookingsActivity"
+            android:exported="false" />
+
+    </application>
+
+</manifest>
