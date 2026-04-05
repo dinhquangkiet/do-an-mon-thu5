@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_home"
+            android:icon="@android:drawable/ic_menu_compass"
+            android:title="Trang chu" />
+
+        <item
+            android:id="@+id/nav_my_bookings"
+            android:icon="@android:drawable/ic_menu_my_calendar"
+            android:title="Dat cho cua toi" />
+
+        <item
+            android:id="@+id/nav_my_plans"
+            android:icon="@android:drawable/ic_menu_agenda"
+            android:title="Ke hoach cua toi" />
+
+        <item
+            android:id="@+id/nav_group_chat"
+            android:icon="@android:drawable/ic_menu_send"
+            android:title="Nhom chat" />
+
+        <item
+            android:id="@+id/nav_favorites"
+            android:icon="@android:drawable/ic_menu_slideshow"
+            android:title="Yeu thich" />
+    </group>
+
+    <item android:title="Tai khoan">
+        <menu>
+            <item
+                android:id="@+id/nav_profile"
+                android:icon="@android:drawable/ic_menu_myplaces"
+                android:title="Thong tin ca nhan" />
+
+            <item
+                android:id="@+id/nav_settings"
+                android:icon="@android:drawable/ic_menu_preferences"
+                android:title="Cai dat" />
+
+            <item
+                android:id="@+id/nav_logout"
+                android:icon="@android:drawable/ic_menu_close_clear_cancel"
+                android:title="Dang xuat" />
+        </menu>
+    </item>
+
+</menu>

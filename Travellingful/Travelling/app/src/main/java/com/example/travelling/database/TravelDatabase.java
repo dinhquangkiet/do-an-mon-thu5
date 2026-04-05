@@ -18,13 +18,14 @@ import com.example.travelling.database.entity.Booking;
 import com.example.travelling.database.entity.TouristPlace;
 import com.example.travelling.database.entity.TravelPlan;
 import com.example.travelling.database.entity.User;
+import com.example.travelling.utils.Panorama360Catalog;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 @Database(
     entities = {User.class, TouristPlace.class, Booking.class, TravelPlan.class, Accommodation.class, AccommodationBooking.class},
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 public abstract class TravelDatabase extends RoomDatabase {
@@ -122,6 +123,7 @@ public abstract class TravelDatabase extends RoomDatabase {
         place1.setLocation("Quảng Ninh, Việt Nam");
         place1.setPrice(500000);
         place1.setImageUrl("https://bcp.cdnchinhphu.vn/Uploaded/duongphuonglien/2020_07_06/ha%20long.jpg");
+        place1.setPanorama360Url(Panorama360Catalog.PANORAMA_HA_LONG_BAY);
         place1.setRating(5);
         place1.setCategory("Thiên nhiên");
         place1.setAvailable(true);
@@ -133,6 +135,7 @@ public abstract class TravelDatabase extends RoomDatabase {
         place2.setLocation("Quảng Nam, Việt Nam");
         place2.setPrice(300000);
         place2.setImageUrl("https://statics.vinpearl.com/hoi-an-ancient-town-2_1689872701.jpg");
+        place2.setPanorama360Url(Panorama360Catalog.PANORAMA_HOI_AN);
         place2.setRating(5);
         place2.setCategory("Văn hóa");
         place2.setAvailable(true);
@@ -144,6 +147,7 @@ public abstract class TravelDatabase extends RoomDatabase {
         place3.setLocation("Lào Cai, Việt Nam");
         place3.setPrice(400000);
         place3.setImageUrl("https://www.sapa-tour.net/wp-content/uploads/2014/08/Sapa-Rice-Terrace.jpg");
+        place3.setPanorama360Url(Panorama360Catalog.PANORAMA_SAPA);
         place3.setRating(5);
         place3.setCategory("Thiên nhiên");
         place3.setAvailable(true);
@@ -155,6 +159,7 @@ public abstract class TravelDatabase extends RoomDatabase {
         place4.setLocation("Kiên Giang, Việt Nam");
         place4.setPrice(600000);
         place4.setImageUrl("https://www.vietnamvisa.org.vn/wp-content/uploads/2024/08/Phu-Quo-Island-Vietnam.jpg");
+        place4.setPanorama360Url(Panorama360Catalog.PANORAMA_PHU_QUOC);
         place4.setRating(5);
         place4.setCategory("Biển đảo");
         place4.setAvailable(true);
@@ -166,6 +171,7 @@ public abstract class TravelDatabase extends RoomDatabase {
         place5.setLocation("Lâm Đồng, Việt Nam");
         place5.setPrice(350000);
         place5.setImageUrl("https://cdn3.ivivu.com/2023/10/du-lich-Da-Lat-ivivu.jpg");
+        place5.setPanorama360Url(Panorama360Catalog.PANORAMA_DA_LAT);
         place5.setRating(4);
         place5.setCategory("Thành phố");
         place5.setAvailable(true);

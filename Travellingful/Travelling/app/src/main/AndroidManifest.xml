@@ -46,6 +46,10 @@
         <activity
             android:name=".ui.activities.PlaceDetailActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.activities.Panorama360Activity"
+            android:exported="false" />
             
         <activity
             android:name=".ui.booking.BookingActivity"

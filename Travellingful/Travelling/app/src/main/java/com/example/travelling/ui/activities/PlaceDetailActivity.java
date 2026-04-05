@@ -15,11 +15,13 @@ import com.example.travelling.R;
 import com.example.travelling.database.entity.Booking;
 import com.example.travelling.database.entity.TouristPlace;
 import com.example.travelling.utils.EmailHelper;
+import com.example.travelling.utils.Panorama360Catalog;
 import com.example.travelling.utils.SessionManager;
 import com.example.travelling.utils.Utils;
 import com.example.travelling.viewmodels.BookingViewModel;
 import com.example.travelling.viewmodel.TouristPlaceViewModel;
 import com.google.android.material.appbar.CollapsingToolbarLayout;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import android.widget.ImageView;
@@ -46,6 +48,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
     private TextView textPrice, textDescription, textTotalPrice;
     private TextInputEditText editNumberOfPeople, editVisitDate;
     private TextInputEditText editCustomerName, editCustomerEmail, editCustomerPhone;
+    private MaterialButton buttonView360;
     private ExtendedFloatingActionButton fabBookNow;
 
     @Override
@@ -93,6 +96,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
         editCustomerName = findViewById(R.id.editCustomerName);
         editCustomerEmail = findViewById(R.id.editCustomerEmail);
         editCustomerPhone = findViewById(R.id.editCustomerPhone);
+        buttonView360 = findViewById(R.id.buttonView360);
         fabBookNow = findViewById(R.id.fabBookNow);
     }
 
@@ -153,6 +157,8 @@ public class PlaceDetailActivity extends AppCompatActivity {
                 .placeholder(R.drawable.ic_launcher_background)
                 .error(R.drawable.ic_launcher_background)
                 .into(imagePlaceDetail);
+
+        buttonView360.setEnabled(Panorama360Catalog.hasPanorama(currentPlace));
         
         // Pre-fill user info if available
         if (sessionManager.isLoggedIn()) {
@@ -181,6 +187,20 @@ public class PlaceDetailActivity extends AppCompatActivity {
         
         // Book now button
         fabBookNow.setOnClickListener(v -> bookPlace());
+        buttonView360.setOnClickListener(v -> openPanorama360());
+    }
+
+    private void openPanorama360() {
+        String panoramaUrl = Panorama360Catalog.getPanoramaUrl(currentPlace);
+        if (TextUtils.isEmpty(panoramaUrl)) {
+            Toast.makeText(this, "Dia diem nay chua co noi dung 360.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Intent intent = new Intent(this, Panorama360Activity.class);
+        intent.putExtra(Panorama360Activity.EXTRA_PANORAMA_URL, panoramaUrl);
+        intent.putExtra(Panorama360Activity.EXTRA_PLACE_NAME, currentPlace.getName());
+        startActivity(intent);
     }
 
     private void showDatePicker() {

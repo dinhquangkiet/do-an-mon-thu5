@@ -1,5 +1,6 @@
 package com.example.travelling.database.entity;
 
+import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
@@ -15,12 +16,16 @@ public class TouristPlace implements Serializable {
     private String location;
     private double price;
     private String imageUrl;
+    @NonNull
+    private String panorama360Url;
     private float rating;
     private String category;
     private boolean isAvailable;
     
     // Constructors
-    public TouristPlace() {}
+    public TouristPlace() {
+        panorama360Url = "";
+    }
     
     @Ignore
     public TouristPlace(String name, String description, String location, double price, 
@@ -30,6 +35,7 @@ public class TouristPlace implements Serializable {
         this.location = location;
         this.price = price;
         this.imageUrl = imageUrl;
+        this.panorama360Url = "";
         this.rating = rating;
         this.category = category;
         this.isAvailable = isAvailable;
@@ -53,6 +59,12 @@ public class TouristPlace implements Serializable {
     
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+
+    @NonNull
+    public String getPanorama360Url() { return panorama360Url; }
+    public void setPanorama360Url(String panorama360Url) {
+        this.panorama360Url = panorama360Url == null ? "" : panorama360Url;
+    }
     
     public float getRating() { return rating; }
     public void setRating(float rating) { this.rating = rating; }
